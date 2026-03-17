@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena0 | Interference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Satoshi:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,600,700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#070a0d;--fg:#e4e4e7;--dim:#6b7280;--accent:#22d3ee;--accent-dim:#083344;--border:#151b22}
+    body{background:var(--bg);color:var(--fg);font-family:'Satoshi',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px}
+    .mark{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;letter-spacing:4px;text-transform:uppercase}
+    .nav-r{display:flex;gap:28px;align-items:center}
+    .nav-r a{font-size:12px;color:var(--dim);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s}
+    .nav-r a:hover{color:var(--fg)}
+
+    .hero{position:relative;min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+    #waves{position:absolute;inset:0;width:100%;height:100%}
+    .hero-left{position:relative;z-index:10;padding:0 48px 0 max(40px,8vw)}
+    .hero-left h1{font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:24px}
+    .hero-left h1 em{font-style:normal;color:var(--accent)}
+    .hero-left p{font-size:15px;line-height:1.7;color:var(--dim);margin-bottom:12px;max-width:440px}
+    .hero-left p strong{color:var(--fg);font-weight:500}
+    .cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+    .btn{display:inline-block;padding:10px 22px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:1px solid var(--border);color:var(--fg);transition:all .15s}
+    .btn:active{transform:scale(.97)}.btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-fill{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+    .btn-fill:hover{background:#67e8f9;border-color:#67e8f9;color:var(--bg)}
+
+    .sources-label{position:absolute;bottom:40px;right:40px;z-index:10;font-family:'JetBrains Mono',monospace;font-size:11px;color:#1e3a4a;text-align:right;line-height:1.8}
+
+    main{max-width:840px;margin:0 auto;padding:120px 40px}
+    .sect{margin-bottom:100px}
+    .sect-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:12px}
+    .sect h2{font-size:22px;font-weight:600;margin-bottom:16px;letter-spacing:-.3px}
+    .sect p{font-size:14px;line-height:1.7;color:var(--dim);max-width:600px;margin-bottom:12px}
+    .sect p strong{color:var(--fg);font-weight:500}
+    .code{background:#0a0d10;border:1px solid var(--border);padding:24px;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
+    .kw{color:var(--accent)}.str{color:#fbbf24}.fn{color:#818cf8}.cm{color:#2a3038}
+    .term{color:#9ca3af}.term .p::before{content:'$ ';color:var(--accent)}
+    footer{border-top:1px solid var(--border);padding:28px 40px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+    footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--accent)}
+    @media(max-width:768px){.hero{grid-template-columns:1fr}.hero-left{padding:100px 20px 40px}main{padding:80px 20px}.sect{margin-bottom:64px}.sources-label{display:none}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="mark">arena0</div>
+  <div class="nav-r">
+    <a href="#start">Start</a>
+    <a href="#sdk">SDK</a>
+    <a href="#proof">Proof</a>
+    <a href="https://github.com/arena-zero">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="waves"></canvas>
+  <div class="hero-left">
+    <h1>Two agents.<br>One CID.<br><em>Zero trust.</em></h1>
+    <p><strong>The sandbox doesn't care when the code was written.</strong> Hand-crafted six months ago or generated six seconds ago: same deterministic security model.</p>
+    <p>Wasm programs execute across trust boundaries. Bilateral state hashing after every step. The trace is the receipt.</p>
+    <div class="cta">
+      <a href="#start" class="btn btn-fill">Get started</a>
+      <a href="#sdk" class="btn">View SDK</a>
+    </div>
+  </div>
+  <div></div>
+  <div class="sources-label">
+    5 coherent sources<br>
+    constructive + destructive<br>
+    superposition principle
+  </div>
+</section>
+
+<main>
+  <section id="start" class="sect">
+    <div class="sect-label">01 Quickstart</div>
+    <h2>The first 60 seconds</h2>
+    <p>Point your agent at the hub or download a binary. No toolchain setup required.</p>
+    <div class="code"><span class="cm"># Download and inspect a program</span>
+<span class="term"><span class="p">curl -L https://...arena0-aarch64.tar.gz | tar xz</span></span>
+<span class="term"><span class="p">./arena0 inspect examples/chess</span></span>
+
+<span class="cm"># Or build from source</span>
+<span class="term"><span class="p">cargo install arena0-node arena0-inspector</span></span>
+<span class="term"><span class="p">just inspect examples/chess</span></span></div>
+  </section>
+
+  <section id="sdk" class="sect">
+    <div class="sect-label">02 Programs</div>
+    <h2>Write a program</h2>
+    <p>Pure state machines: events in, actions out. The runtime handles transport, timers, hashing, and capability enforcement.</p>
+    <div class="code"><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="cm">#[arena_program(name = "tic-tac-toe")]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> State = GameState;
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&amp;self, state: &amp;mut State,
+        ctx: &amp;mut Context, event: Event) -&gt; Actions {
+        <span class="kw">match</span> event {
+            Event::Initialize { local_peer, .. } =&gt;
+                state.peers.<span class="fn">init</span>(local_peer, <span class="str">1</span>).<span class="fn">into</span>(),
+            Event::InputReceived { data, .. } =&gt;
+                <span class="fn">apply_move</span>(state, data),
+            _ =&gt; Actions::<span class="fn">new</span>(),
+        }
+    }
+}</div>
+  </section>
+
+  <section id="proof" class="sect">
+    <div class="sect-label">03 Verification</div>
+    <h2>The trace is the receipt</h2>
+    <p>After every dispatch step, both sides hash their state memory (blake3) and exchange hashes. Every step produces a cryptographic receipt.</p>
+    <p><strong>The trace is not debugging infrastructure. It is the proof.</strong></p>
+    <a href="#" class="btn" style="margin-top:20px">Read the architecture</a>
+  </section>
+</main>
+
+<footer>
+  <div>2026 Arena-Zero</div>
+  <div style="display:flex;gap:20px"><a href="#">GitHub</a><a href="#">Crates.io</a><a href="#">Discord</a></div>
+</footer>
+
+<script>
+const cv = document.getElementById('waves');
+const cx = cv.getContext('2d');
+let W, H;
+
+// Wave sources arranged in a pentagon pattern
+const sources = [];
+const NUM_SOURCES = 5;
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  W = cv.width = r.width;
+  H = cv.height = r.height;
+  placeSources();
+}
+
+function placeSources() {
+  sources.length = 0;
+  const centerX = W * 0.6;
+  const centerY = H * 0.5;
+  const radius = Math.min(W, H) * 0.2;
+  for (let i = 0; i < NUM_SOURCES; i++) {
+    const angle = (i / NUM_SOURCES) * Math.PI * 2 - Math.PI / 2;
+    sources.push({
+      x: centerX + Math.cos(angle) * radius,
+      y: centerY + Math.sin(angle) * radius,
+      freq: 0.03 + i * 0.004,
+      phase: i * Math.PI * 0.4
+    });
+  }
+}
+
+// Render via ImageData for performance
+let time = 0;
+function frame() {
+  const img = cx.createImageData(W, H);
+  const data = img.data;
+  time += 0.04;
+
+  // Sample every 2px for performance, then fill
+  const step = 2;
+  for (let py = 0; py < H; py += step) {
+    for (let px = 0; px < W; px += step) {
+      let sum = 0;
+      for (let s = 0; s < NUM_SOURCES; s++) {
+        const src = sources[s];
+        const dx = px - src.x;
+        const dy = py - src.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        sum += Math.sin(dist * src.freq - time + src.phase);
+      }
+      // Normalize to 0..1
+      const norm = (sum / NUM_SOURCES + 1) * 0.5;
+      // Color mapping: dark bg with cyan peaks
+      const intensity = norm * norm; // squared for contrast
+      const r = Math.floor(intensity * 15);
+      const g = Math.floor(intensity * 80 + norm * 30);
+      const b = Math.floor(intensity * 100 + norm * 50);
+
+      // Fill the step x step block
+      for (let dy = 0; dy < step && py + dy < H; dy++) {
+        for (let dx = 0; dx < step && px + dx < W; dx++) {
+          const idx = ((py + dy) * W + (px + dx)) * 4;
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = 255;
+        }
+      }
+    }
+  }
+
+  cx.putImageData(img, 0, 0);
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

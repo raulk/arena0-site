@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena0 | The Vault</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --obsidian: #0a0a0f;
+            --gold: #c9a84c;
+            --gold-dim: #8a6d2b;
+            --gold-bright: #e8c55a;
+            --ivory: #e8e0d0;
+            --slate: #2a2a35;
+            --mist: #555560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--obsidian);
+            color: var(--ivory);
+            font-family: 'DM Mono', monospace;
+            overflow-x: hidden;
+        }
+
+        /* Geometric border pattern */
+        .geo-border {
+            height: 3px;
+            background: linear-gradient(90deg,
+                transparent 0%, var(--gold) 10%, var(--gold) 15%,
+                transparent 15%, transparent 20%, var(--gold) 20%,
+                var(--gold) 22%, transparent 22%, transparent 40%,
+                var(--gold) 40%, var(--gold) 60%, transparent 60%,
+                transparent 78%, var(--gold) 78%, var(--gold) 80%,
+                transparent 80%, transparent 85%, var(--gold) 85%,
+                var(--gold) 90%, transparent 90%
+            );
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+        }
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 48px;
+        }
+        .logo-vault {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .logo-vault .diamond {
+            width: 24px; height: 24px;
+            border: 1.5px solid var(--gold);
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-vault .diamond::after {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--gold);
+        }
+        .logo-vault span {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a {
+            color: var(--mist);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated geometric background */
+        .geo-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+        .geo-bg .hex {
+            position: absolute;
+            border: 1px solid rgba(201, 168, 76, 0.08);
+            border-radius: 0;
+            animation: float 20s ease-in-out infinite;
+        }
+        .geo-bg .hex:nth-child(1) { width: 300px; height: 300px; top: 10%; left: 5%; transform: rotate(15deg); animation-delay: 0s; }
+        .geo-bg .hex:nth-child(2) { width: 200px; height: 200px; top: 60%; right: 10%; transform: rotate(45deg); animation-delay: -5s; }
+        .geo-bg .hex:nth-child(3) { width: 400px; height: 400px; bottom: -5%; left: 30%; transform: rotate(30deg); animation-delay: -10s; border-color: rgba(201,168,76,0.04); }
+        .geo-bg .hex:nth-child(4) { width: 150px; height: 150px; top: 20%; right: 25%; transform: rotate(60deg); animation-delay: -7s; }
+        .geo-bg .hex:nth-child(5) { width: 500px; height: 500px; top: -10%; left: 50%; transform: rotate(22deg); animation-delay: -3s; border-color: rgba(201,168,76,0.03); }
+
+        @keyframes float {
+            0%, 100% { transform: rotate(var(--r, 15deg)) translateY(0); opacity: 1; }
+            50% { transform: rotate(var(--r, 15deg)) translateY(-30px); opacity: 0.6; }
+        }
+
+        /* Radial vignette */
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 30%, var(--obsidian) 80%);
+            pointer-events: none;
+        }
+
+        .hero-card {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+            padding: 80px 60px;
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(40px);
+        }
+        /* Corner ornaments */
+        .hero-card::before, .hero-card::after {
+            content: '';
+            position: absolute;
+            width: 24px; height: 24px;
+            border-color: var(--gold);
+            border-style: solid;
+        }
+        .hero-card::before {
+            top: -1px; left: -1px;
+            border-width: 2px 0 0 2px;
+        }
+        .hero-card::after {
+            bottom: -1px; right: -1px;
+            border-width: 0 2px 2px 0;
+        }
+
+        .hero-card .overline {
+            font-size: 10px;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--gold-dim);
+            margin-bottom: 40px;
+        }
+
+        .hero-card h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(48px, 7vw, 80px);
+            font-weight: 300;
+            line-height: 1.15;
+            margin-bottom: 32px;
+            color: var(--ivory);
+        }
+        .hero-card h1 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .hero-card .subtitle {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--mist);
+            font-weight: 300;
+            max-width: 520px;
+            margin: 0 auto 48px;
+        }
+
+        .btn-vault {
+            display: inline-block;
+            padding: 14px 48px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-vault::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gold);
+            transform: translateY(100%);
+            transition: transform 0.4s;
+            z-index: -1;
+        }
+        .btn-vault:hover::before { transform: translateY(0); }
+        .btn-vault:hover { color: var(--obsidian); }
+
+        .btn-row { display: flex; gap: 20px; justify-content: center; }
+
+        /* Divider with diamond */
+        .diamond-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 60px 0;
+        }
+        .diamond-divider .line {
+            width: 120px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+        }
+        .diamond-divider .dia {
+            width: 10px; height: 10px;
+            border: 1px solid var(--gold);
+            transform: rotate(45deg);
+        }
+
+        /* Sections */
+        .content-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 48px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+        .section-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 64px;
+            font-weight: 300;
+            color: var(--gold-dim);
+            line-height: 1;
+        }
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            font-weight: 300;
+            color: var(--ivory);
+        }
+
+        .section-body {
+            padding-left: 88px;
+        }
+        .section-body p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--mist);
+            font-weight: 300;
+            max-width: 560px;
+            margin-bottom: 32px;
+        }
+
+        /* Code window: gold accent */
+        .code-vault {
+            background: rgba(15, 15, 22, 0.9);
+            border: 1px solid rgba(201, 168, 76, 0.15);
+            position: relative;
+            margin: 40px 0;
+        }
+        .code-vault .tab-bar {
+            display: flex;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+        }
+        .code-vault .tab {
+            padding: 12px 24px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--mist);
+            border-right: 1px solid rgba(201, 168, 76, 0.1);
+        }
+        .code-vault .tab.active {
+            color: var(--gold);
+            background: rgba(201, 168, 76, 0.05);
+        }
+        .code-vault pre {
+            padding: 28px;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-x: auto;
+            color: #aaa8a0;
+        }
+        .code-vault .kw { color: var(--gold); }
+        .code-vault .fn { color: var(--ivory); }
+        .code-vault .cm { color: #55554a; }
+        .code-vault .str { color: var(--gold-dim); }
+
+        /* Terminal */
+        .term-vault {
+            background: rgba(15, 15, 22, 0.9);
+            border-left: 2px solid var(--gold-dim);
+            padding: 28px 32px;
+            margin: 40px 0;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+        .term-vault .line { color: var(--mist); }
+        .term-vault .prompt { color: var(--ivory); }
+        .term-vault .prompt::before { content: '$ '; color: var(--gold); }
+        .term-vault .cmt { color: #44443a; }
+
+        /* Proof section */
+        .proof-section {
+            text-align: center;
+            padding: 120px 48px;
+            border-top: 1px solid rgba(201, 168, 76, 0.1);
+            border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+            position: relative;
+        }
+        .proof-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(40px, 6vw, 72px);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--ivory);
+            margin-bottom: 32px;
+        }
+        .proof-section h2 span { color: var(--gold); }
+        .proof-section p {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--mist);
+            max-width: 560px;
+            margin: 0 auto 24px;
+            font-weight: 300;
+        }
+        .proof-section strong { color: var(--gold-bright); font-weight: 400; }
+
+        /* Footer */
+        footer {
+            padding: 40px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--mist);
+        }
+        footer a {
+            color: var(--mist);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        footer a:hover { color: var(--gold); }
+
+        /* Reveals */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero-card { padding: 48px 28px; margin: 0 16px; }
+            .section-body { padding-left: 0; }
+            .section-header { flex-direction: column; gap: 8px; }
+            .btn-row { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="geo-border"></div>
+        <div class="nav-inner">
+            <div class="logo-vault">
+                <div class="diamond"></div>
+                <span>Arena0</span>
+            </div>
+            <div class="nav-links">
+                <a href="#quickstart">Quickstart</a>
+                <a href="#sdk">SDK</a>
+                <a href="#proof">Proof</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="geo-bg">
+            <div class="hex" style="--r:15deg"></div>
+            <div class="hex" style="--r:45deg"></div>
+            <div class="hex" style="--r:30deg"></div>
+            <div class="hex" style="--r:60deg"></div>
+            <div class="hex" style="--r:22deg"></div>
+        </div>
+        <div class="hero-card">
+            <div class="overline">Deterministic Wasm Runtime</div>
+            <h1>Two agents.<br><em>One CID.</em><br>Zero trust.</h1>
+            <p class="subtitle">The sandbox doesn't care when the code was written. A program hand-crafted six months ago and one generated six seconds ago by two LLMs negotiating in WAT get the same security model.</p>
+            <div class="btn-row">
+                <a href="#quickstart" class="btn-vault">Get started</a>
+                <a href="#sdk" class="btn-vault">View SDK</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="diamond-divider">
+        <div class="line"></div>
+        <div class="dia"></div>
+        <div class="line"></div>
+    </div>
+
+    <section id="quickstart" class="content-section reveal">
+        <div class="section-header">
+            <div class="section-num">I</div>
+            <div class="section-title">The first sixty seconds</div>
+        </div>
+        <div class="section-body">
+            <p>No elaborate toolchain setup. No configuration marathon. Point your agent at the hub, grab the binary, or build from source. You're inspecting a verifiable chess game in under a minute.</p>
+            <div class="term-vault">
+                <div class="cmt"># Point your agent at the hub</div>
+                <div class="prompt">curl -L arena0.dev/install | sh</div>
+                <br>
+                <div class="cmt"># Inspect a program's schema</div>
+                <div class="prompt">arena0 inspect examples/chess</div>
+                <br>
+                <div class="cmt"># Or build from source</div>
+                <div class="prompt">cargo install arena0-node arena0-inspector</div>
+                <div class="prompt">just inspect examples/chess</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="diamond-divider">
+        <div class="line"></div>
+        <div class="dia"></div>
+        <div class="line"></div>
+    </div>
+
+    <section id="sdk" class="content-section reveal">
+        <div class="section-header">
+            <div class="section-num">II</div>
+            <div class="section-title">Write a program</div>
+        </div>
+        <div class="section-body">
+            <p>Programs are pure state machines: events in, actions out. The SDK provides composable primitives for turn management, commit-reveal, and negotiation. The runtime routes bytes, fires timers, hashes memory, and enforces capabilities.</p>
+            <div class="code-vault">
+                <div class="tab-bar">
+                    <div class="tab active">lib.rs</div>
+                    <div class="tab">Cargo.toml</div>
+                </div>
+<pre><code><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="cm">#[arena_program(
+    name = "tic-tac-toe",
+    capabilities(Messaging, PeerDiscovery, Input),
+)]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> State = GameState;
+
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&self, state: &<span class="kw">mut</span> State,
+        ctx: &<span class="kw">mut</span> Context, event: Event
+    ) -> Actions {
+        <span class="kw">match</span> event {
+            Event::PeerAvailable { peer_id, .. } => {
+                state.peers.add(peer_id);
+                request_move(state)
+            }
+            _ => Actions::new(),
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <div class="diamond-divider">
+        <div class="line"></div>
+        <div class="dia"></div>
+        <div class="line"></div>
+    </div>
+
+    <section id="proof" class="proof-section reveal">
+        <h2>The trace is <span>the receipt</span></h2>
+        <p>Every dispatch step produces a cryptographic receipt: pre-state hash, event, actions, post-state hash, fuel consumed.</p>
+        <p><strong>This is not debugging infrastructure. It is the proof.</strong> It enables settlement strategies without changing any program code. Trusted arbiters today. On-chain adjudication tomorrow.</p>
+        <br>
+        <a href="#" class="btn-vault">Read the architecture</a>
+    </section>
+
+    <footer>
+        <div>&copy; 2026 Arena-Zero</div>
+        <div style="display:flex;gap:32px;">
+            <a href="#">GitHub</a>
+            <a href="#">Crates.io</a>
+            <a href="#">Discord</a>
+        </div>
+    </footer>
+
+    <script>
+        const reveals = document.querySelectorAll('.reveal');
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        reveals.forEach(r => obs.observe(r));
+    </script>
+</body>
+</html>

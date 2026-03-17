@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena0 | Polytope variations</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#08080c;color:#d4d4d8;font-family:'JetBrains Mono',monospace}
+    header{padding:48px 40px 0;margin-bottom:32px}
+    header h1{font-size:18px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#71717a}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#18181b}
+    .cell{background:#08080c;position:relative;aspect-ratio:16/9;overflow:hidden;cursor:pointer;transition:outline .15s}
+    .cell:hover{outline:1px solid #3f3f46;outline-offset:-1px}
+    .cell canvas{position:absolute;inset:0;width:100%;height:100%}
+    .label{position:absolute;bottom:14px;left:18px;font-size:11px;color:#52525b;z-index:1;letter-spacing:1px;pointer-events:none}
+    .num{position:absolute;top:14px;right:18px;font-size:32px;font-weight:500;color:#18181b;z-index:1;pointer-events:none}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>v4 polytope: 10 variations</h1>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<script>
+// Shared geometry
+const VTX = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+const EDG = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+
+function rotX(v,a){const c=Math.cos(a),s=Math.sin(a);return[v[0],v[1]*c-v[2]*s,v[1]*s+v[2]*c]}
+function rotY(v,a){const c=Math.cos(a),s=Math.sin(a);return[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]}
+function rotZ(v,a){const c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]]}
+
+// Configs: [name, cubesDef[], beamsDef[], fov, floatScale]
+// cubesDef: [x,y,z, size, spdX,spdY,spdZ, phase, R,G,B]
+// beamsDef: [from, to, primary, particles]
+const CFGS = [
+
+// 0: Dense cluster
+["Dense cluster", [
+  [-60,-30,360, 28, .004,.006,.003, 0, 251,113,133],
+  [50,20,380, 25, .005,.004,.006, 1.2, 249,115,22],
+  [-20,50,340, 22, .006,.005,.004, 2.5, 245,158,11],
+  [30,-40,400, 20, .007,.006,.005, 3.8, 251,146,60],
+  [-40,10,420, 18, .005,.007,.006, 5.0, 220,120,100],
+  [10,-20,350, 24, .006,.004,.007, 0.8, 234,88,12],
+  [40,40,390, 16, .008,.005,.004, 4.2, 200,80,80],
+], [[0,1,true,3],[0,2,false,1],[1,3,false,2],[2,5,false,1],[3,4,false,1],[5,6,false,1],[0,5,true,2]], 500, 8],
+
+// 1: Binary
+["Binary", [
+  [-200,0,380, 58, .002,.004,.002, 0, 251,113,133],
+  [200,0,380, 58, .003,.002,.004, 3.1, 52,211,153],
+], [[0,1,true,6]], 500, 12],
+
+// 2: Constellation
+["Constellation", [
+  [-260,-100,320, 20, .004,.005,.003, 0, 56,189,248],
+  [240,80,400, 22, .005,.003,.004, 1.5, 34,211,238],
+  [-100,140,350, 18, .006,.004,.005, 3.0, 52,211,153],
+  [150,-120,450, 16, .005,.006,.004, 4.5, 96,165,250],
+  [-180,60,500, 24, .003,.005,.006, 2.0, 74,222,200],
+  [60,-30,280, 20, .004,.004,.005, 5.5, 120,200,255],
+], [[0,1,false,1],[1,3,false,1],[2,4,false,1],[0,5,true,2],[3,5,false,1],[2,0,false,1]], 500, 15],
+
+// 3: Monochrome
+["Monochrome", [
+  [-180,-40,360, 42, .003,.004,.002, 0, 180,180,190],
+  [160,50,460, 38, .004,.003,.005, 2.0, 160,160,170],
+  [-50,90,340, 28, .005,.006,.004, 4.0, 140,140,150],
+  [80,-70,520, 24, .006,.004,.003, 1.0, 120,120,130],
+  [0,0,400, 32, .003,.005,.004, 3.0, 200,200,210],
+], [[0,1,true,3],[0,2,false,1],[1,3,false,1],[4,0,false,2],[4,1,false,2]], 500, 10],
+
+// 4: Orbital
+["Orbital", [
+  [0,0,400, 48, .002,.003,.002, 0, 228,228,235],
+  [-180,-100,350, 18, .008,.006,.007, 0, 251,113,133],
+  [180,-80,380, 18, .007,.008,.006, 1.3, 52,211,153],
+  [160,120,420, 18, .006,.007,.008, 2.6, 245,158,11],
+  [-160,100,360, 18, .008,.006,.005, 3.9, 56,189,248],
+  [0,-150,440, 18, .007,.005,.008, 5.2, 249,115,22],
+], [[1,0,false,2],[2,0,false,2],[3,0,false,2],[4,0,false,2],[5,0,false,2],[1,3,false,1]], 500, 10],
+
+// 5: Deep field
+["Deep field", [
+  [-100,20,200, 55, .003,.005,.002, 0, 251,113,133],
+  [60,-30,400, 35, .005,.004,.006, 1.8, 52,211,153],
+  [-40,50,600, 22, .006,.005,.004, 3.6, 245,158,11],
+  [30,-10,800, 15, .007,.006,.005, 5.4, 56,189,248],
+  [80,40,300, 42, .004,.003,.005, 0.9, 249,115,22],
+], [[0,1,true,3],[1,2,false,2],[2,3,false,1],[0,4,false,2],[4,1,false,1]], 500, 10],
+
+// 6: Swarm
+["Swarm", [
+  [-120,-80,340, 14, .010,.008,.012, 0, 251,113,133],
+  [100,60,360, 12, .012,.010,.008, .7, 52,211,153],
+  [-60,100,320, 13, .008,.012,.010, 1.4, 245,158,11],
+  [80,-90,380, 11, .011,.009,.012, 2.1, 56,189,248],
+  [-100,30,400, 12, .009,.011,.008, 2.8, 249,115,22],
+  [60,-20,300, 14, .012,.008,.011, 3.5, 168,85,247],
+  [-30,-60,350, 11, .010,.012,.009, 4.2, 244,63,94],
+  [40,80,370, 13, .008,.010,.012, 4.9, 34,197,94],
+  [0,0,340, 15, .011,.009,.010, 5.6, 255,180,60],
+], [[0,1,false,1],[1,2,false,1],[2,3,false,1],[3,4,false,1],[4,5,false,1],[5,6,false,1],[6,7,false,1],[7,8,false,1],[8,0,false,1],[0,4,true,2],[2,6,true,2]], 480, 12],
+
+// 7: Cathedral
+["Cathedral", [
+  [-180,0,380, 62, .002,.003,.001, 0, 245,180,60],
+  [180,0,380, 62, .002,.001,.003, 2.1, 230,160,50],
+  [0,-20,320, 68, .001,.002,.002, 4.2, 255,200,80],
+], [[0,1,true,4],[0,2,true,3],[1,2,true,3]], 520, 8],
+
+// 8: Neon
+["Neon", [
+  [-200,-60,340, 36, .005,.006,.004, 0, 255,50,100],
+  [190,70,400, 34, .006,.004,.005, 1.5, 0,255,140],
+  [-60,120,360, 28, .004,.007,.006, 3.0, 255,220,0],
+  [100,-100,440, 26, .007,.005,.004, 4.5, 0,180,255],
+  [-20,-40,500, 30, .005,.005,.007, 2.0, 255,100,0],
+], [[0,1,true,4],[0,2,false,2],[1,3,false,2],[2,4,false,1],[3,4,false,2],[0,3,true,3]], 500, 12],
+
+// 9: Sparse
+["Sparse", [
+  [-280,-80,340, 44, .002,.003,.001, 0, 180,140,120],
+  [280,80,420, 44, .003,.002,.002, 2.5, 140,160,180],
+  [-60,160,500, 38, .002,.002,.003, 5.0, 160,140,160],
+  [100,-140,300, 38, .001,.003,.002, 1.0, 150,170,140],
+], [[0,1,true,2],[2,3,false,1]], 520, 18],
+
+];
+
+// Build cells
+const gridEl = document.getElementById('grid');
+const scenes = [];
+
+for (let i = 0; i < CFGS.length; i++) {
+  const [name, cubesDef, beamsDef, fov, floatScale] = CFGS[i];
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.innerHTML = `<canvas></canvas><div class="label">${name}</div><div class="num">${i+1}</div>`;
+  gridEl.appendChild(cell);
+
+  const canvas = cell.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+
+  const cubes = cubesDef.map(d => ({
+    base: [d[0],d[1],d[2]], size: d[3],
+    sx: d[4], sy: d[5], sz: d[6], ph: d[7],
+    color: [d[8],d[9],d[10]],
+    rx: Math.random()*6, ry: Math.random()*6, rz: Math.random()*6,
+    pos: [d[0],d[1],d[2]],
+  }));
+
+  const beams = beamsDef.map(([a,b,primary,count]) => {
+    const particles = [];
+    for (let j = 0; j < count; j++) {
+      particles.push({ t: j/count, speed: .002+Math.random()*.003, dir: j%2===0?1:-1 });
+    }
+    return { a, b, primary, particles };
+  });
+
+  scenes.push({ canvas, ctx, cubes, beams, fov, floatScale });
+}
+
+function sizeAll() {
+  for (const s of scenes) {
+    const r = s.canvas.parentElement.getBoundingClientRect();
+    s.canvas.width = r.width;
+    s.canvas.height = r.height;
+    s.W = r.width;
+    s.H = r.height;
+  }
+}
+
+function proj(v3, fov) {
+  if (v3[2] < 20) return null;
+  const s = fov / v3[2];
+  return { x: v3[0]*s, y: v3[1]*s, z: v3[2], s };
+}
+
+let time = 0;
+
+function drawScene(s) {
+  const { ctx: cx, cubes, beams, fov, floatScale, W, H } = s;
+  cx.fillStyle = '#08080c';
+  cx.fillRect(0, 0, W, H);
+  const ox = W * 0.5, oy = H * 0.5;
+
+  for (const c of cubes) {
+    c.rx += c.sx; c.ry += c.sy; c.rz += c.sz;
+    c.pos[0] = c.base[0] + Math.sin(time*0.3+c.ph) * floatScale;
+    c.pos[1] = c.base[1] + Math.cos(time*0.4+c.ph*1.3) * floatScale*0.8;
+    c.pos[2] = c.base[2] + Math.sin(time*0.2+c.ph*0.7) * floatScale*1.2;
+  }
+
+  const centers = cubes.map(c => proj(c.pos, fov));
+
+  // Beams
+  for (const beam of beams) {
+    const pa = centers[beam.a], pb = centers[beam.b];
+    if (!pa || !pb) continue;
+    const ca = cubes[beam.a].color, cb = cubes[beam.b].color;
+    const ax = ox+pa.x, ay = oy+pa.y, bx = ox+pb.x, by = oy+pb.y;
+
+    const bg = cx.createLinearGradient(ax,ay,bx,by);
+    const ba = beam.primary ? 0.12 : 0.05;
+    bg.addColorStop(0, `rgba(${ca[0]},${ca[1]},${ca[2]},${ba})`);
+    bg.addColorStop(1, `rgba(${cb[0]},${cb[1]},${cb[2]},${ba})`);
+    cx.strokeStyle = bg; cx.lineWidth = beam.primary ? 1 : 0.5;
+    cx.beginPath(); cx.moveTo(ax,ay); cx.lineTo(bx,by); cx.stroke();
+
+    for (const p of beam.particles) {
+      p.t += p.speed*p.dir;
+      if (p.t>1){p.t=1;p.dir=-1} if (p.t<0){p.t=0;p.dir=1}
+      const cr = [ca[0]+(cb[0]-ca[0])*p.t, ca[1]+(cb[1]-ca[1])*p.t, ca[2]+(cb[2]-ca[2])*p.t];
+      const px = ax+(bx-ax)*p.t, py = ay+(by-ay)*p.t;
+      const tt = p.t - p.dir*0.06;
+      const tx = ax+(bx-ax)*tt, ty = ay+(by-ay)*tt;
+      const g = cx.createLinearGradient(tx,ty,px,py);
+      g.addColorStop(0, `rgba(${cr[0]|0},${cr[1]|0},${cr[2]|0},0)`);
+      g.addColorStop(1, `rgba(${cr[0]|0},${cr[1]|0},${cr[2]|0},${beam.primary?.45:.25})`);
+      cx.strokeStyle = g; cx.lineWidth = beam.primary?1.5:1;
+      cx.beginPath(); cx.moveTo(tx,ty); cx.lineTo(px,py); cx.stroke();
+      cx.fillStyle = `rgba(${cr[0]|0},${cr[1]|0},${cr[2]|0},${beam.primary?.18:.1})`;
+      cx.beginPath(); cx.arc(px,py,beam.primary?4:2.5,0,Math.PI*2); cx.fill();
+      const hi=[Math.min(cr[0]+50,255)|0,Math.min(cr[1]+50,255)|0,Math.min(cr[2]+50,255)|0];
+      cx.fillStyle = `rgba(${hi[0]},${hi[1]},${hi[2]},${beam.primary?.9:.7})`;
+      cx.beginPath(); cx.arc(px,py,beam.primary?1.5:1,0,Math.PI*2); cx.fill();
+    }
+  }
+
+  // Cubes back-to-front
+  const sorted = cubes.slice().sort((a,b) => b.pos[2]-a.pos[2]);
+  for (const cube of sorted) {
+    const cc = cube.color;
+    const projected = VTX.map(v => {
+      let r = [v[0]*cube.size, v[1]*cube.size, v[2]*cube.size];
+      r = rotX(r,cube.rx); r = rotY(r,cube.ry); r = rotZ(r,cube.rz);
+      r = [r[0]+cube.pos[0], r[1]+cube.pos[1], r[2]+cube.pos[2]];
+      return proj(r, fov);
+    });
+    for (const [i,j] of EDG) {
+      const a = projected[i], b = projected[j];
+      if (!a||!b) continue;
+      const az = (a.z+b.z)/2;
+      const al = Math.max(.06, Math.min(.55, 1-az/800));
+      cx.strokeStyle = `rgba(${cc[0]},${cc[1]},${cc[2]},${al})`;
+      cx.lineWidth = .5+(1-az/800)*.7;
+      cx.beginPath(); cx.moveTo(ox+a.x,oy+a.y); cx.lineTo(ox+b.x,oy+b.y); cx.stroke();
+    }
+    const hi=[Math.min(cc[0]+50,255),Math.min(cc[1]+50,255),Math.min(cc[2]+50,255)];
+    for (const p of projected) {
+      if (!p) continue;
+      const al = Math.max(.1, Math.min(.85, 1-p.z/800));
+      const sz = Math.max(1, 2.5*(1-p.z/800));
+      cx.fillStyle = `rgba(${hi[0]},${hi[1]},${hi[2]},${al})`;
+      cx.beginPath(); cx.arc(ox+p.x,oy+p.y,sz,0,Math.PI*2); cx.fill();
+    }
+  }
+}
+
+function frame() {
+  time += 0.008;
+  for (const s of scenes) drawScene(s);
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', sizeAll);
+sizeAll();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

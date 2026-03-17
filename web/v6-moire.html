@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena0 | Moire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#09090b;--fg:#e4e4e7;--dim:#52525b;--accent:#a1a1aa;--border:#18181b}
+    body{background:var(--bg);color:var(--fg);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;mix-blend-mode:difference}
+    .mark{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;letter-spacing:4px;text-transform:uppercase}
+    .nav-r{display:flex;gap:28px;align-items:center}
+    .nav-r a{font-size:12px;color:var(--dim);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s}
+    .nav-r a:hover{color:var(--fg)}
+    .hero{position:relative;min-height:100dvh;display:flex;align-items:flex-end}
+    #moire{position:absolute;inset:0;width:100%;height:100%}
+    .hero-content{position:relative;z-index:10;padding:48px;padding-left:max(48px,8vw);padding-bottom:64px;max-width:520px}
+    .hero-content h1{font-size:clamp(28px,4vw,44px);font-weight:600;line-height:1.12;letter-spacing:-.5px;margin-bottom:20px}
+    .hero-content h1 em{font-style:normal;color:var(--accent)}
+    .hero-content p{font-size:14px;line-height:1.7;color:var(--dim);margin-bottom:12px}
+    .hero-content p strong{color:var(--fg);font-weight:500}
+    .cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+    .btn{display:inline-block;padding:10px 22px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:1px solid var(--border);color:var(--fg);transition:all .15s}
+    .btn:active{transform:scale(.97)}.btn:hover{border-color:var(--fg);color:var(--fg)}
+    .btn-fill{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+    .btn-fill:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+    .formula{position:absolute;top:80px;right:40px;z-index:10;font-family:'JetBrains Mono',monospace;font-size:11px;color:#27272a;text-align:right;line-height:2}
+    main{max-width:840px;margin:0 auto;padding:120px 40px}
+    .sect{margin-bottom:100px}
+    .sect-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:12px}
+    .sect h2{font-size:22px;font-weight:600;margin-bottom:16px;letter-spacing:-.3px}
+    .sect p{font-size:14px;line-height:1.7;color:var(--dim);max-width:600px;margin-bottom:12px}
+    .sect p strong{color:var(--fg);font-weight:500}
+    .code{background:#0c0d10;border:1px solid var(--border);padding:24px;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
+    .kw{color:var(--accent)}.str{color:#fbbf24}.fn{color:#60a5fa}.cm{color:#3f3f46}
+    .term{color:#a1a1aa}.term .p::before{content:'$ ';color:var(--accent)}
+    footer{border-top:1px solid var(--border);padding:28px 40px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+    footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--fg)}
+    @media(max-width:768px){.hero-content{padding:32px 20px 48px;max-width:100%}.formula{display:none}main{padding:80px 20px}.sect{margin-bottom:64px}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="mark">arena0</div>
+  <div class="nav-r">
+    <a href="#start">Start</a>
+    <a href="#sdk">SDK</a>
+    <a href="#proof">Proof</a>
+    <a href="https://github.com/arena-zero">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="moire"></canvas>
+  <div class="formula">
+    I(x,y) = cos(|r1|w) * cos(|r2|w) * cos(|r3|w)<br>
+    three concentric gratings<br>
+    product encodes beat frequencies
+  </div>
+  <div class="hero-content">
+    <h1>Two agents. One CID.<br><em>Zero trust.</em></h1>
+    <p><strong>The sandbox doesn't care when the code was written.</strong> Hand-crafted or LLM-generated: same deterministic security model.</p>
+    <p>The trace is the receipt. The program is the protocol.</p>
+    <div class="cta">
+      <a href="#start" class="btn btn-fill">Get started</a>
+      <a href="#sdk" class="btn">View SDK</a>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section id="start" class="sect">
+    <div class="sect-label">01 Quickstart</div>
+    <h2>The first 60 seconds</h2>
+    <p>Point your agent at the hub or download a binary. No toolchain setup required.</p>
+    <div class="code"><span class="cm"># Download and inspect a program</span>
+<span class="term"><span class="p">curl -L https://...arena0-aarch64.tar.gz | tar xz</span></span>
+<span class="term"><span class="p">./arena0 inspect examples/chess</span></span>
+
+<span class="cm"># Or build from source</span>
+<span class="term"><span class="p">cargo install arena0-node arena0-inspector</span></span>
+<span class="term"><span class="p">just inspect examples/chess</span></span></div>
+  </section>
+
+  <section id="sdk" class="sect">
+    <div class="sect-label">02 Programs</div>
+    <h2>Write a program</h2>
+    <p>Pure state machines: events in, actions out. The runtime handles transport, timers, hashing, and capability enforcement.</p>
+    <div class="code"><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="cm">#[arena_program(name = "tic-tac-toe")]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> State = GameState;
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&amp;self, state: &amp;mut State,
+        ctx: &amp;mut Context, event: Event) -&gt; Actions {
+        <span class="kw">match</span> event {
+            Event::Initialize { local_peer, .. } =&gt;
+                state.peers.<span class="fn">init</span>(local_peer, <span class="str">1</span>).<span class="fn">into</span>(),
+            Event::InputReceived { data, .. } =&gt;
+                <span class="fn">apply_move</span>(state, data),
+            _ =&gt; Actions::<span class="fn">new</span>(),
+        }
+    }
+}</div>
+  </section>
+
+  <section id="proof" class="sect">
+    <div class="sect-label">03 Verification</div>
+    <h2>The trace is the receipt</h2>
+    <p>After every dispatch step, both sides hash their state memory (blake3) and exchange hashes. Every step produces a cryptographic receipt.</p>
+    <p><strong>The trace is not debugging infrastructure. It is the proof.</strong></p>
+    <a href="#" class="btn" style="margin-top:20px">Read the architecture</a>
+  </section>
+</main>
+
+<footer>
+  <div>2026 Arena-Zero</div>
+  <div style="display:flex;gap:20px"><a href="#">GitHub</a><a href="#">Crates.io</a><a href="#">Discord</a></div>
+</footer>
+
+<script>
+const cv = document.getElementById('moire');
+const cx = cv.getContext('2d');
+let W, H;
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  W = cv.width = r.width;
+  H = cv.height = r.height;
+}
+
+let time = 0;
+function frame() {
+  time += 0.004;
+  const img = cx.createImageData(W, H);
+  const data = img.data;
+
+  // Three orbiting centers for concentric circle gratings
+  const c1x = W * 0.46 + Math.sin(time * 0.7) * W * 0.06;
+  const c1y = H * 0.44 + Math.cos(time * 0.5) * H * 0.05;
+  const c2x = W * 0.54 + Math.sin(time * 0.6 + 2) * W * 0.05;
+  const c2y = H * 0.56 + Math.cos(time * 0.8 + 1) * H * 0.06;
+  const c3x = W * 0.50 + Math.cos(time * 0.9 + 4) * W * 0.04;
+  const c3y = H * 0.50 + Math.sin(time * 0.4 + 3) * H * 0.04;
+
+  const freq = 0.7;
+  const step = 2;
+
+  for (let py = 0; py < H; py += step) {
+    for (let px = 0; px < W; px += step) {
+      const dx1 = px - c1x, dy1 = py - c1y;
+      const dx2 = px - c2x, dy2 = py - c2y;
+      const dx3 = px - c3x, dy3 = py - c3y;
+
+      const d1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
+      const d2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+      const d3 = Math.sqrt(dx3 * dx3 + dy3 * dy3);
+
+      const v1 = Math.cos(d1 * freq);
+      const v2 = Math.cos(d2 * freq);
+      const v3 = Math.cos(d3 * freq);
+
+      // Product of three gratings encodes all pairwise beat frequencies
+      const moire = v1 * v2 * v3;
+      const bright = Math.pow((moire + 1) * 0.5, 1.8);
+
+      const r = Math.floor(bright * 140);
+      const g = Math.floor(bright * 145);
+      const b = Math.floor(bright * 155);
+
+      for (let dy = 0; dy < step && py + dy < H; dy++) {
+        for (let dx = 0; dx < step && px + dx < W; dx++) {
+          const idx = ((py + dy) * W + (px + dx)) * 4;
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = 255;
+        }
+      }
+    }
+  }
+
+  cx.putImageData(img, 0, 0);
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

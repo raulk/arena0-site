@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena0 | Harmonograph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0a0908;--fg:#e4e4e7;--dim:#78716c;--accent:#f97316;--border:#1c1a17}
+    body{background:var(--bg);color:var(--fg);font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;mix-blend-mode:difference}
+    .mark{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;letter-spacing:4px;text-transform:uppercase}
+    .nav-r{display:flex;gap:28px;align-items:center}
+    .nav-r a{font-size:12px;color:var(--dim);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s}
+    .nav-r a:hover{color:var(--fg)}
+    .hero{position:relative;min-height:100dvh;display:flex;align-items:flex-end;justify-content:flex-start}
+    canvas{position:absolute;inset:0;width:100%;height:100%}
+    .hero-content{position:relative;z-index:10;max-width:520px;padding:48px;padding-left:max(48px,8vw);padding-bottom:64px}
+    .hero-content h1{font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:20px}
+    .hero-content h1 em{font-style:normal;color:var(--accent)}
+    .hero-content p{font-size:14px;line-height:1.7;color:var(--dim);margin-bottom:12px}
+    .hero-content p strong{color:var(--fg);font-weight:500}
+    .cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+    .btn{display:inline-block;padding:10px 22px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:1px solid var(--border);color:var(--fg);transition:all .15s}
+    .btn:active{transform:scale(.97)}.btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-fill{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+    .btn-fill:hover{background:#fb923c;border-color:#fb923c;color:var(--bg)}
+    .params{position:absolute;top:80px;right:40px;z-index:10;font-family:'JetBrains Mono',monospace;font-size:11px;color:#292524;line-height:2;text-align:right}
+    main{max-width:840px;margin:0 auto;padding:120px 40px}
+    .sect{margin-bottom:100px}
+    .sect-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:12px}
+    .sect h2{font-size:22px;font-weight:600;margin-bottom:16px;letter-spacing:-.3px}
+    .sect p{font-size:14px;line-height:1.7;color:var(--dim);max-width:600px;margin-bottom:12px}
+    .sect p strong{color:var(--fg);font-weight:500}
+    .code{background:#0c0b09;border:1px solid var(--border);padding:24px;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
+    .kw{color:var(--accent)}.str{color:#34d399}.fn{color:#60a5fa}.cm{color:#3f3f46}
+    .term{color:#a1a1aa}.term .p::before{content:'$ ';color:var(--accent)}
+    footer{border-top:1px solid var(--border);padding:28px 40px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+    footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--accent)}
+    @media(max-width:768px){.hero-content{padding:32px 20px 48px;max-width:100%}main{padding:80px 20px}.sect{margin-bottom:64px}.params{display:none}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="mark">arena0</div>
+  <div class="nav-r">
+    <a href="#start">Start</a>
+    <a href="#sdk">SDK</a>
+    <a href="#proof">Proof</a>
+    <a href="https://github.com/arena-zero">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="harmo"></canvas>
+  <div class="params">
+    2-4 coupled pendulums<br>
+    damped harmonic oscillators<br>
+    frequency ratios near 3:2, 5:4<br>
+    phase drift: 0.0001 rad/frame
+  </div>
+  <div class="hero-content">
+    <h1>Two agents.<br>One CID.<br><em>Zero trust.</em></h1>
+    <p><strong>The sandbox doesn't care when the code was written.</strong> Hand-crafted or LLM-generated: same deterministic security model.</p>
+    <p>The trace is the receipt. The program is the protocol.</p>
+    <div class="cta">
+      <a href="#start" class="btn btn-fill">Get started</a>
+      <a href="#sdk" class="btn">View SDK</a>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section id="start" class="sect">
+    <div class="sect-label">01 Quickstart</div>
+    <h2>The first 60 seconds</h2>
+    <p>Point your agent at the hub or download a binary. No toolchain setup required.</p>
+    <div class="code"><span class="cm"># Download and inspect a program</span>
+<span class="term"><span class="p">curl -L https://...arena0-aarch64.tar.gz | tar xz</span></span>
+<span class="term"><span class="p">./arena0 inspect examples/chess</span></span>
+
+<span class="cm"># Or build from source</span>
+<span class="term"><span class="p">cargo install arena0-node arena0-inspector</span></span>
+<span class="term"><span class="p">just inspect examples/chess</span></span></div>
+  </section>
+
+  <section id="sdk" class="sect">
+    <div class="sect-label">02 Programs</div>
+    <h2>Write a program</h2>
+    <p>Pure state machines: events in, actions out. The runtime handles transport, timers, hashing, and capability enforcement.</p>
+    <div class="code"><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="cm">#[arena_program(name = "tic-tac-toe")]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> State = GameState;
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&amp;self, state: &amp;mut State,
+        ctx: &amp;mut Context, event: Event) -&gt; Actions {
+        <span class="kw">match</span> event {
+            Event::Initialize { local_peer, .. } =&gt;
+                state.peers.<span class="fn">init</span>(local_peer, <span class="str">1</span>).<span class="fn">into</span>(),
+            Event::InputReceived { data, .. } =&gt;
+                <span class="fn">apply_move</span>(state, data),
+            _ =&gt; Actions::<span class="fn">new</span>(),
+        }
+    }
+}</div>
+  </section>
+
+  <section id="proof" class="sect">
+    <div class="sect-label">03 Verification</div>
+    <h2>The trace is the receipt</h2>
+    <p>After every dispatch step, both sides hash their state memory (blake3) and exchange hashes. Every step produces a cryptographic receipt.</p>
+    <p><strong>The trace is not debugging infrastructure. It is the proof.</strong></p>
+    <a href="#" class="btn" style="margin-top:20px">Read the architecture</a>
+  </section>
+</main>
+
+<footer>
+  <div>2026 Arena-Zero</div>
+  <div style="display:flex;gap:20px"><a href="#">GitHub</a><a href="#">Crates.io</a><a href="#">Discord</a></div>
+</footer>
+
+<script>
+const cv = document.getElementById('harmo');
+const cx = cv.getContext('2d');
+let W, H;
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  W = cv.width = r.width;
+  H = cv.height = r.height;
+}
+
+// Color palette for simultaneous curves
+const PALETTE = [
+  { h: 25,  s: 85, l: 55 },  // warm orange
+  { h: 345, s: 70, l: 60 },  // rose
+  { h: 160, s: 60, l: 50 },  // emerald
+  { h: 45,  s: 80, l: 55 },  // amber
+];
+
+const ratios = [[3,2],[5,4],[4,3],[7,5],[2,1],[5,3],[8,5],[3,1]];
+
+function randomPendulum() {
+  const pick = ratios[Math.floor(Math.random() * ratios.length)];
+  const base = 0.8 + Math.random() * 0.6;
+  return {
+    f1: base,
+    f2: base * (pick[0] / pick[1]) + (Math.random() - 0.5) * 0.008,
+    f3: base * 1.001,
+    f4: base * (pick[1] / pick[0]) + (Math.random() - 0.5) * 0.008,
+    p1: Math.random() * Math.PI * 2,
+    p2: Math.random() * Math.PI * 2,
+    p3: Math.random() * Math.PI * 2,
+    p4: Math.random() * Math.PI * 2,
+    d1: 0.0008 + Math.random() * 0.0015,
+    d2: 0.0008 + Math.random() * 0.0015,
+    d3: 0.0008 + Math.random() * 0.0015,
+    d4: 0.0008 + Math.random() * 0.0015,
+    A1: 0.5 + Math.random() * 0.5,
+    A2: 0.2 + Math.random() * 0.4,
+    A3: 0.5 + Math.random() * 0.5,
+    A4: 0.2 + Math.random() * 0.4,
+  };
+}
+
+function hX(pen, t) {
+  return pen.A1 * Math.sin(pen.f1*t + pen.p1) * Math.exp(-pen.d1*t)
+       + pen.A2 * Math.sin(pen.f2*t + pen.p2) * Math.exp(-pen.d2*t);
+}
+function hY(pen, t) {
+  return pen.A3 * Math.sin(pen.f3*t + pen.p3) * Math.exp(-pen.d3*t)
+       + pen.A4 * Math.sin(pen.f4*t + pen.p4) * Math.exp(-pen.d4*t);
+}
+
+// Active curves: each has its own pendulum, color, time, and birth timestamp
+let curves = [];
+let globalFrame = 0;
+const DRAW_LIFE = 3000;       // frames of active drawing
+const FADE_DURATION = 180;    // frames to fade out (3 seconds at 60fps)
+const SPAWN_INTERVAL = 900;   // new curve spawns every ~15 seconds
+let nextSpawn = 0;
+
+function spawnCurve() {
+  const count = 2 + Math.floor(Math.random() * 3); // 2-4 curves at once
+  for (let i = 0; i < count; i++) {
+    curves.push({
+      pen: randomPendulum(),
+      color: PALETTE[i % PALETTE.length],
+      t: 0,
+      born: globalFrame,
+      prevX: null,
+      prevY: null,
+      state: 'drawing', // 'drawing' | 'fading' | 'dead'
+      fadeStart: null,
+      // Slight position offset so curves don't all originate from exact center
+      offsetX: (Math.random() - 0.5) * 20,
+      offsetY: (Math.random() - 0.5) * 20,
+    });
+  }
+}
+
+// Offscreen canvas for accumulated traces
+const trailCv = document.createElement('canvas');
+const trailCx = trailCv.getContext('2d');
+let trailReady = false;
+
+function ensureTrail() {
+  if (!trailReady || trailCv.width !== W || trailCv.height !== H) {
+    trailCv.width = W;
+    trailCv.height = H;
+    trailReady = true;
+  }
+}
+
+function frame() {
+  globalFrame++;
+  ensureTrail();
+
+  const scale = Math.min(W, H) * 0.3;
+  const centerX = W * 0.5;
+  const centerY = H * 0.45;
+  const dt = 0.04;
+  const stepsPerFrame = 10;
+
+  // Spawn new round?
+  if (globalFrame >= nextSpawn) {
+    // Mark all current drawing curves as fading
+    for (const c of curves) {
+      if (c.state === 'drawing') {
+        c.state = 'fading';
+        c.fadeStart = globalFrame;
+      }
+    }
+    spawnCurve();
+    nextSpawn = globalFrame + DRAW_LIFE;
+  }
+
+  // Clear main canvas
+  cx.fillStyle = '#0a0908';
+  cx.fillRect(0, 0, W, H);
+
+  // Fade the trail canvas slightly each frame for fading curves
+  trailCx.fillStyle = 'rgba(10,9,8,0.012)';
+  trailCx.fillRect(0, 0, W, H);
+
+  // Process each curve
+  for (let ci = curves.length - 1; ci >= 0; ci--) {
+    const c = curves[ci];
+
+    if (c.state === 'fading') {
+      const fadeAge = globalFrame - c.fadeStart;
+      if (fadeAge > FADE_DURATION) {
+        c.state = 'dead';
+        continue;
+      }
+      // Accelerate fade by drawing darker overlay on trail
+      trailCx.fillStyle = 'rgba(10,9,8,0.025)';
+      trailCx.fillRect(0, 0, W, H);
+    }
+
+    if (c.state === 'drawing') {
+      const age = globalFrame - c.born;
+      const drawProgress = Math.min(age / DRAW_LIFE, 1);
+
+      for (let s = 0; s < stepsPerFrame; s++) {
+        c.t += dt;
+
+        const x = centerX + c.offsetX + hX(c.pen, c.t) * scale;
+        const y = centerY + c.offsetY + hY(c.pen, c.t) * scale;
+
+        if (c.prevX !== null) {
+          // Fade line as the pendulum decays
+          const decay = Math.exp(-c.pen.d1 * c.t) * 0.8;
+          const alpha = Math.max(0.02, decay * 0.6);
+          const { h, s: sat, l } = c.color;
+
+          trailCx.strokeStyle = `hsla(${h},${sat}%,${l}%,${alpha})`;
+          trailCx.lineWidth = 0.8 + decay * 0.4;
+          trailCx.beginPath();
+          trailCx.moveTo(c.prevX, c.prevY);
+          trailCx.lineTo(x, y);
+          trailCx.stroke();
+        }
+
+        c.prevX = x;
+        c.prevY = y;
+      }
+    }
+  }
+
+  // Remove dead curves
+  curves = curves.filter(c => c.state !== 'dead');
+
+  // Composite trail onto main canvas
+  cx.drawImage(trailCv, 0, 0);
+
+  // Draw active pen tips as bright dots
+  for (const c of curves) {
+    if (c.state !== 'drawing' || c.prevX === null) continue;
+    const { h, s, l } = c.color;
+    cx.fillStyle = `hsla(${h},${s}%,${l + 20}%,0.8)`;
+    cx.beginPath();
+    cx.arc(c.prevX, c.prevY, 2, 0, Math.PI * 2);
+    cx.fill();
+    cx.fillStyle = `hsla(${h},${s}%,${l + 30}%,0.15)`;
+    cx.beginPath();
+    cx.arc(c.prevX, c.prevY, 6, 0, Math.PI * 2);
+    cx.fill();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', () => {
+  resize();
+  trailReady = false;
+});
+resize();
+spawnCurve();
+nextSpawn = globalFrame + DRAW_LIFE;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

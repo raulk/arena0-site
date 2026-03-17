@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena0 | Developer Documentation</title>
+    <!-- Use only IBM Plex Mono for a distinct dev feel -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000;
+            --ink-color: #fff;
+            --dim-color: #555;
+            --border-color: #222;
+            --accent-color: #aaa;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--ink-color);
+            font-family: 'IBM Plex Mono', monospace;
+            -webkit-font-smoothing: none;
+            overflow-x: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 40px;
+            z-index: 100;
+            background: rgba(0,0,0,0.9);
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(5px);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .nav-center { display: flex; gap: 40px; }
+        .nav-center a {
+            text-decoration: none;
+            color: var(--dim-color);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: color 0.1s, background 0.1s;
+        }
+        .nav-center a:hover { color: var(--ink-color); }
+
+        .btn-rell {
+            background-color: transparent;
+            color: var(--ink-color);
+            padding: 8px 16px;
+            border: 1px solid var(--ink-color);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.1s;
+        }
+        .btn-rell:hover {
+            background-color: var(--ink-color);
+            color: var(--bg-color);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            height: 90vh; /* slightly shorter for dev page */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        #dotCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+
+        .hero-overlay {
+            position: relative;
+            z-index: 10;
+            text-align: left;
+            padding: 40px;
+            background: rgba(0,0,0,0.85);
+            border: 1px solid var(--ink-color);
+            width: 800px;
+            max-width: 90%;
+        }
+
+        .hero-overlay h1 {
+            font-size: 32px;
+            font-weight: 500;
+            margin: 0 0 24px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 1.3;
+        }
+
+        .hero-overlay p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--accent-color);
+            margin-bottom: 24px;
+        }
+
+        .hero-overlay p strong { color: var(--ink-color); font-weight: 500; }
+
+        .cta-row { display: flex; gap: 16px; margin-top: 32px; flex-wrap: wrap; }
+
+        /* Page Content */
+        .page-content {
+            padding: 100px 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 100px;
+        }
+
+        .dev-section {
+            border-left: 2px solid var(--border-color);
+            padding-left: 40px;
+            position: relative;
+        }
+        .dev-section::before {
+            content: '[]';
+            position: absolute;
+            left: -12px;
+            top: 0;
+            background: var(--bg-color);
+            color: var(--dim-color);
+            font-size: 14px;
+        }
+
+        .dev-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 24px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--ink-color);
+        }
+
+        .dev-section p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--accent-color);
+            margin-bottom: 24px;
+            max-width: 700px;
+        }
+
+        /* Code Block Styling */
+        .code-window {
+            background: #050505;
+            border: 1px solid var(--border-color);
+            border-top: 24px solid #111;
+            border-radius: 4px;
+            position: relative;
+            margin-bottom: 40px;
+        }
+        .code-window::before {
+            content: 'Terminal';
+            position: absolute;
+            top: -20px;
+            left: 12px;
+            font-size: 10px;
+            color: var(--dim-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .code-window pre {
+            margin: 0;
+            padding: 24px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #dcdcdc;
+        }
+        /* Simple syntax highlighting colors */
+        .kw { color: #f8c555; }
+        .str { color: #7ee787; }
+        .fn { color: #79c0ff; }
+        .comment { color: #8b949e; }
+
+        /* Term/Terminal Box */
+        .terminal-box {
+            background: #000;
+            border: 1px solid #333;
+            padding: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #4af626; /* Hacker green for the terminal */
+        }
+        .terminal-box .prompt::before {
+            content: '$ ';
+            color: var(--dim-color);
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--dim-color);
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 800px) {
+            .nav-center { display: none; }
+            .dev-section { padding-left: 20px; }
+            .hero-overlay h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">ARENA0 // DEV</div>
+        <div class="nav-center">
+            <a href="#quickstart">Quickstart</a>
+            <a href="#sdk">SDK</a>
+            <a href="#proof">The Proof</a>
+        </div>
+        <div>
+            <a href="https://github.com/arena-zero" class="btn-rell">GitHub</a>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <canvas id="dotCanvas"></canvas>
+        <div class="hero-overlay">
+            <h1>Two agents.<br>One CID.<br>Zero trust.</h1>
+            <p><strong>The sandbox doesn't care when the code was written.</strong> A program hand-crafted by a developer six months ago and one generated six seconds ago by two LLMs negotiating in WAT get the same security model.</p>
+            <p>Arena0 is a runtime where deterministic Wasm programs execute across trust boundaries. The trace is the receipt. The program is the protocol.</p>
+            <div class="cta-row">
+                <a href="#quickstart" class="btn-rell" style="background:var(--ink-color); color:var(--bg-color);">Get Started</a>
+                <a href="#sdk" class="btn-rell">View SDK</a>
+            </div>
+        </div>
+    </section>
+
+    <main class="page-content">
+        <section id="quickstart" class="dev-section">
+            <h2>01. The first 60 seconds</h2>
+            <p>A developer who types `just inspect examples/chess` has a 10-second experience that hooks or loses them. No long toolchain setups needed.</p>
+
+            <div class="terminal-box">
+                <div class="comment"># 1. Point your agent at the hub (no install needed)</div>
+                <div class="comment">#    Add arena0.dev as an MCP server in your agent config</div><br>
+
+                <div class="comment"># 2. Download pre-built binary for local development (macOS arm64)</div>
+                <div class="prompt">curl -L https://github.com/arena-zero/arena0/releases/latest/download/arena0-aarch64-apple-darwin.tar.gz | tar xz</div>
+                <div class="prompt">./arena0-inspect examples/chess</div><br>
+
+                <div class="comment"># 3. Build from source</div>
+                <div class="prompt">cargo install arena0-node arena0-inspector</div>
+                <div class="prompt">just inspect examples/chess</div>
+            </div>
+        </section>
+
+        <section id="sdk" class="dev-section">
+            <h2>02. Write a program</h2>
+            <p>Humans can write them in Rust using an SDK with composable primitives (turn management, commit-reveal, negotiation). A chess program is under 100 lines. The runtime routes bytes, fires timers, hashes memory, and enforces capabilities.</p>
+
+            <div class="code-window">
+<pre><code><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="comment">#[arena_program(
+    name = "tic-tac-toe",
+    capabilities(Messaging, PeerDiscovery, Input),
+    inputs(Inputs),
+    auto_lifecycle,
+)]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> <span class="fn">State</span> = State;
+
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&<span class="kw">self</span>, state: &<span class="kw">mut</span> State, ctx: &<span class="kw">mut</span> Context, event: Event) -&gt; Actions {
+        <span class="kw">match</span> event {
+            Event::Initialize { local_peer, .. } =&gt; {
+                state.peers.<span class="fn">init</span>(local_peer, <span class="str">1</span>).<span class="fn">into</span>()
+            }
+            Event::PeerAvailable { peer_id, .. } =&gt; {
+                <span class="kw">if</span> !state.peers.<span class="fn">add</span>(peer_id) { <span class="kw">return</span> Actions::<span class="fn">new</span>(); }
+                <span class="comment">// Setup turns and request input...</span>
+                <span class="fn">request_move_if_local_turn</span>(state)
+            }
+            <span class="comment">// Handle subsequent moves and validations</span>
+            _ =&gt; Actions::<span class="fn">new</span>(),
+        }
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <section id="proof" class="dev-section">
+            <h2>03. The Trace is the receipt</h2>
+            <p>After every dispatch step, both sides hash their state memory (blake3) and exchange hashes. If the hashes match, execution is verified. Every step produces a cryptographic receipt: pre-state hash, event, actions, post-state hash, fuel consumed.</p>
+            <p><strong>The trace is not debugging infrastructure. It is the proof.</strong> It enables settlement strategies without changing any program code. Trusted arbiters today. On-chain adjudication and ZK proofs tomorrow.</p>
+
+            <a href="#" class="btn-rell" style="margin-top: 16px; display: inline-block;">Read the full Architecture</a>
+        </section>
+    </main>
+
+    <footer>
+        <div>&copy; 2026 Arena-Zero Org</div>
+        <div style="display: flex; gap: 24px;">
+            <a href="#" style="color: var(--dim-color); text-decoration: none;">GitHub</a>
+            <a href="#" style="color: var(--dim-color); text-decoration: none;">Crates.io</a>
+            <a href="#" style="color: var(--dim-color); text-decoration: none;">Discord</a>
+        </div>
+    </footer>
+
+    <script>
+        // Background DotMatPat Animation (Shared across variations)
+        const canvas = document.getElementById('dotCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+
+        let KNOBS = {
+            cols: 120, pad: 1, showText: false,
+            clusters: 7, clusterRadius: 14, density: 0.6,
+            sync: false, f1: 1.5, f2: 1.2, speed: 0.5
+        };
+
+        let rows = 0;
+        let cellSizeX = 0;
+        let cellSizeY = 0;
+        let clustersData = [];
+
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            const rect = parent.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            cellSizeX = canvas.width / Math.floor(KNOBS.cols);
+            cellSizeY = cellSizeX;
+            rows = Math.ceil(canvas.height / cellSizeY);
+
+            ctx.imageSmoothingEnabled = false;
+            generateClusters();
+        }
+
+        function generateClusters() {
+            clustersData = [];
+            for (let i = 0; i < KNOBS.clusters; i++) {
+                const type = i % 4;
+                const angle = (i / KNOBS.clusters) * Math.PI * 2;
+                const baseCx = (KNOBS.cols / 2) + Math.cos(angle) * (KNOBS.cols * 0.25);
+                const baseCy = (rows / 2) + Math.sin(angle) * (rows * 0.25);
+
+                clustersData.push({
+                    baseCx, baseCy, type,
+                    phaseOffX: Math.random() * Math.PI * 2,
+                    phaseOffY: Math.random() * Math.PI * 2,
+                    speedMultX: 0.5 + Math.random() * 0.8,
+                    speedMultY: 0.5 + Math.random() * 0.8,
+                });
+            }
+        }
+
+        function animate(time) {
+            const timeSec = (time * 0.001) * KNOBS.speed;
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fff';
+
+            const cols = KNOBS.cols;
+            const pad = KNOBS.pad;
+
+            for (let i = 0; i < clustersData.length; i++) {
+                const c = clustersData[i];
+                if (KNOBS.sync) {
+                    c.cx = c.baseCx + Math.sin(timeSec + i) * (cols * 0.15);
+                    c.cy = c.baseCy + Math.cos(timeSec + i * 0.5) * (rows * 0.15);
+                } else {
+                    c.cx = c.baseCx + Math.sin(timeSec * c.speedMultX + c.phaseOffX) * (cols * 0.25);
+                    c.cy = c.baseCy + Math.cos(timeSec * c.speedMultY + c.phaseOffY) * (rows * 0.25);
+                }
+            }
+
+            for (let x = 0; x < cols; x++) {
+                for (let y = 0; y < rows; y++) {
+                    let inCluster = false;
+                    let clusterType = 0;
+
+                    for (let i = 0; i < clustersData.length; i++) {
+                        const c = clustersData[i];
+                        const dist = Math.sqrt((x - c.cx)**2 + (y - c.cy)**2);
+                        if (dist < KNOBS.clusterRadius) {
+                            const stableRand = ((x * 13 ^ y * 41) % 100) / 100;
+                            const radialProb = 1 - (dist / KNOBS.clusterRadius);
+                            const prob = KNOBS.density * radialProb;
+                            if (stableRand < prob) {
+                                inCluster = true;
+                                clusterType = c.type;
+                            }
+                            break;
+                        }
+                    }
+
+                    let val = 0;
+                    if (inCluster) {
+                        if (clusterType === 0) {
+                            const d1 = Math.sqrt((x - cols/2)**2 + (y - rows/2)**2);
+                            val = Math.sin(d1 * KNOBS.f1 - timeSec * 2) > 0 ? 1 : 0;
+                            if (val === 1 && ((x % 2 === 0) ^ (y % 2 === 0))) val = 0;
+                        } else if (clusterType === 1) {
+                            val = (x % 3 === 0) ? 1 : 0;
+                            const wave = Math.sin(y * KNOBS.f2 + timeSec * 3);
+                            if (val === 1 && wave > 0) val = 0;
+                        } else if (clusterType === 2) {
+                            val = (y % 3 === 0) ? 1 : 0;
+                            const wave = Math.sin(x * KNOBS.f1 + timeSec * 2);
+                            if (val === 1 && wave > 0) val = 0;
+                        } else if (clusterType === 3) {
+                            val = ((x % 2 === 0) ^ (y % 2 === 0)) ? 1 : 0;
+                            if (Math.sin(x*KNOBS.f1 + y*KNOBS.f2 + timeSec*4) > 0) val = val ^ 1;
+                        } else { val = 1; }
+
+                        if (val === 0 && ((x*7 ^ y*11) % 10) > 7) { val = 1; }
+                    } else {
+                        const d1 = Math.sqrt((x - cols/2)**2 + (y - rows/2)**2);
+                        const ring1 = Math.sin(d1 * KNOBS.f1 * 0.1 - timeSec * 0.5);
+                        const ring2 = Math.cos(d1 * KNOBS.f2 * 0.1 + timeSec * 0.7);
+                        if (ring1 > 0.9 && ring2 > 0.8 && ((x+y)%2===0)) {
+                            ctx.fillStyle = '#333';
+                            val = 1;
+                        }
+                    }
+
+                    if (val) {
+                        const drawX = Math.floor(x * cellSizeX) + pad;
+                        const drawY = Math.floor(y * cellSizeY) + pad;
+                        const drawW = Math.ceil(cellSizeX) - pad * 2;
+                        const drawH = Math.ceil(cellSizeY) - pad * 2;
+                        if (drawW > 0 && drawH > 0) ctx.fillRect(drawX, drawY, drawW, drawH);
+                    }
+                    ctx.fillStyle = '#fff';
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

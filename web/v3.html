@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena0 | Biome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void: #030810;
+            --deep: #0a1628;
+            --cyan: #00e5c8;
+            --cyan-dim: #007a6b;
+            --teal: #0a6e5f;
+            --plasma: #8b5cf6;
+            --text: #c0d8e8;
+            --faint: #304560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--void);
+            color: var(--text);
+            font-family: 'Fira Code', monospace;
+            overflow-x: hidden;
+        }
+
+        /* Particle canvas */
+        #bioCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 24px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(3,8,16,0.95) 0%, rgba(3,8,16,0) 100%);
+        }
+        .bio-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .bio-logo .pulse {
+            width: 10px; height: 10px;
+            background: var(--cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--cyan), 0 0 40px rgba(0,229,200,0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+        .bio-logo span {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--cyan);
+        }
+        .nav-links { display: flex; gap: 32px; }
+        .nav-links a {
+            color: var(--faint);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--cyan); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 32px 80px;
+            position: relative;
+        }
+
+        /* Glow orb behind title */
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(0,229,200,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: breathe 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+        }
+
+        .hero .tag {
+            font-size: 11px;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--cyan-dim);
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(48px, 9vw, 120px);
+            font-weight: 800;
+            line-height: 0.95;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--plasma) 50%, var(--cyan) 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 8s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero .desc {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--faint);
+            max-width: 560px;
+            font-weight: 300;
+            margin-bottom: 48px;
+        }
+        .hero .desc strong { color: var(--text); font-weight: 500; }
+
+        .btn-bio {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 36px;
+            border: 1px solid var(--cyan-dim);
+            border-radius: 100px;
+            color: var(--cyan);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-bio::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 100px;
+            background: var(--cyan);
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: -1;
+        }
+        .btn-bio:hover::before { opacity: 1; }
+        .btn-bio:hover { color: var(--void); border-color: var(--cyan); }
+
+        .btn-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+        /* Section styling */
+        .section {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 100px 32px;
+            position: relative;
+        }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--cyan-dim);
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+        .section-label .dot {
+            width: 6px; height: 6px;
+            background: var(--cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        .section h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+        .section h2 .glow {
+            color: var(--cyan);
+            text-shadow: 0 0 30px rgba(0, 229, 200, 0.3);
+        }
+
+        .section p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--faint);
+            font-weight: 300;
+            max-width: 540px;
+            margin-bottom: 24px;
+        }
+
+        /* Code: bioluminescent */
+        .code-bio {
+            background: rgba(10, 22, 40, 0.8);
+            border: 1px solid rgba(0, 229, 200, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 32px 0;
+            backdrop-filter: blur(20px);
+        }
+        .code-bio .bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(0, 229, 200, 0.06);
+        }
+        .code-bio .bar .orb {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+        .code-bio .bar .orb:nth-child(1) { background: #ff5f57; }
+        .code-bio .bar .orb:nth-child(2) { background: #febc2e; }
+        .code-bio .bar .orb:nth-child(3) { background: #28c840; }
+        .code-bio .bar .filename {
+            margin-left: 12px;
+            font-size: 11px;
+            color: var(--faint);
+            letter-spacing: 1px;
+        }
+        .code-bio pre {
+            padding: 24px;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-x: auto;
+            color: #607890;
+        }
+        .code-bio .kw { color: var(--plasma); }
+        .code-bio .fn { color: var(--cyan); }
+        .code-bio .cm { color: #2a4050; }
+        .code-bio .str { color: var(--cyan-dim); }
+        .code-bio .type { color: var(--text); }
+
+        /* Terminal */
+        .term-bio {
+            background: rgba(10, 22, 40, 0.6);
+            border: 1px solid rgba(0, 229, 200, 0.08);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 32px 0;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+        .term-bio .cmd { color: var(--text); }
+        .term-bio .cmd::before { content: '~ '; color: var(--cyan); }
+        .term-bio .cmt { color: #1e3040; }
+
+        /* Proof section */
+        .proof-full {
+            text-align: center;
+            padding: 140px 32px;
+            position: relative;
+        }
+        .proof-full::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 200, 0.02) 50%, transparent 100%);
+            pointer-events: none;
+        }
+        .proof-full h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(40px, 7vw, 80px);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 40px;
+        }
+        .proof-full h2 .glow {
+            color: var(--cyan);
+            text-shadow: 0 0 40px rgba(0, 229, 200, 0.4);
+        }
+        .proof-full p {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--faint);
+            max-width: 540px;
+            margin: 0 auto 20px;
+            font-weight: 300;
+        }
+        .proof-full strong { color: var(--cyan); font-weight: 500; }
+
+        /* Hash visualization strip */
+        .hash-strip {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin: 48px 0;
+            flex-wrap: wrap;
+        }
+        .hash-strip .block {
+            width: 8px; height: 32px;
+            border-radius: 2px;
+            animation: hashPulse 3s ease-in-out infinite;
+        }
+        @keyframes hashPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        footer {
+            padding: 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--faint);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        footer a {
+            color: var(--faint);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        footer a:hover { color: var(--cyan); }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bioCanvas"></canvas>
+
+    <div class="page-wrap">
+
+        <nav>
+            <div class="bio-logo">
+                <div class="pulse"></div>
+                <span>Arena0</span>
+            </div>
+            <div class="nav-links">
+                <a href="#quickstart">Quickstart</a>
+                <a href="#sdk">SDK</a>
+                <a href="#proof">Proof</a>
+                <a href="#">GitHub</a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="tag">Deterministic Wasm Runtime</div>
+            <h1>Two agents<br>One CID<br>Zero trust</h1>
+            <p class="desc"><strong>The sandbox doesn't care when the code was written.</strong> A program hand-crafted six months ago and one generated six seconds ago by two LLMs get the same security model. The trace is the receipt. The program is the protocol.</p>
+            <div class="btn-row">
+                <a href="#quickstart" class="btn-bio">Get started</a>
+                <a href="#sdk" class="btn-bio">View SDK</a>
+            </div>
+        </section>
+
+        <section id="quickstart" class="section reveal">
+            <div class="section-label"><div class="dot"></div>01 / Quickstart</div>
+            <h2>The first<br><span class="glow">sixty seconds</span></h2>
+            <p>No toolchain marathon. Point your agent at the hub or grab the binary. You're inspecting a verifiable chess game before your coffee cools.</p>
+            <div class="term-bio">
+                <div class="cmt"># Install</div>
+                <div class="cmd">curl -L arena0.dev/install | sh</div>
+                <br>
+                <div class="cmt"># Inspect a program</div>
+                <div class="cmd">arena0 inspect examples/chess</div>
+                <br>
+                <div class="cmt"># Build from source</div>
+                <div class="cmd">cargo install arena0-node arena0-inspector</div>
+                <div class="cmd">just inspect examples/chess</div>
+            </div>
+        </section>
+
+        <section id="sdk" class="section reveal">
+            <div class="section-label"><div class="dot"></div>02 / SDK</div>
+            <h2>Write a <span class="glow">program</span></h2>
+            <p>Programs are pure state machines: events in, actions out. Composable primitives for turn management, commit-reveal, and negotiation. A chess program fits in under 100 lines.</p>
+            <div class="code-bio">
+                <div class="bar">
+                    <div class="orb"></div><div class="orb"></div><div class="orb"></div>
+                    <span class="filename">lib.rs</span>
+                </div>
+<pre><code><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> <span class="type">TicTacToe</span>;
+
+<span class="cm">#[arena_program(
+    name = "tic-tac-toe",
+    capabilities(Messaging, PeerDiscovery, Input),
+)]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> <span class="type">TicTacToe</span> {
+    <span class="kw">type</span> State = <span class="type">GameState</span>;
+
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&self, state: &<span class="kw">mut</span> State,
+        ctx: &<span class="kw">mut</span> Context, event: Event
+    ) -> Actions {
+        <span class="kw">match</span> event {
+            Event::PeerAvailable { peer_id, .. } => {
+                state.peers.<span class="fn">add</span>(peer_id);
+                <span class="fn">request_move</span>(state)
+            }
+            _ => Actions::<span class="fn">new</span>(),
+        }
+    }
+}</code></pre>
+            </div>
+        </section>
+
+        <section id="proof" class="proof-full reveal">
+            <h2>The trace is<br><span class="glow">the receipt</span></h2>
+            <div class="hash-strip" id="hashStrip"></div>
+            <p>Every dispatch step produces a cryptographic receipt: pre-state hash, event, actions, post-state hash, fuel consumed.</p>
+            <p><strong>This is not debugging infrastructure. It is the proof.</strong> Settlement strategies without changing program code. Trusted arbiters today. On-chain adjudication tomorrow.</p>
+            <br>
+            <a href="#" class="btn-bio">Read the architecture</a>
+        </section>
+
+        <footer>
+            <div>&copy; 2026 Arena-Zero</div>
+            <div style="display:flex;gap:24px;">
+                <a href="#">GitHub</a>
+                <a href="#">Crates.io</a>
+                <a href="#">Discord</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // Particle network
+        const canvas = document.getElementById('bioCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight * 3;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const particles = [];
+        const PARTICLE_COUNT = 80;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                size: 1.5 + Math.random() * 2,
+                hue: Math.random() > 0.7 ? 260 : 170,
+            });
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const scrollY = window.scrollY;
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+
+                const screenY = p.y - scrollY;
+                if (screenY < -100 || screenY > window.innerHeight + 100) continue;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                const alpha = p.hue === 260 ? 0.5 : 0.7;
+                ctx.fillStyle = `hsla(${p.hue}, 80%, 55%, ${alpha})`;
+                ctx.fill();
+
+                // Glow
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${p.hue}, 80%, 55%, 0.05)`;
+                ctx.fill();
+
+                // Connections
+                for (let j = i + 1; j < particles.length; j++) {
+                    const q = particles[j];
+                    const dx = p.x - q.x;
+                    const dy = p.y - q.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 180) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(q.x, q.y);
+                        const lineAlpha = (1 - dist / 180) * 0.12;
+                        ctx.strokeStyle = `hsla(170, 80%, 55%, ${lineAlpha})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(drawParticles);
+        }
+        requestAnimationFrame(drawParticles);
+
+        // Hash strip visualization
+        const strip = document.getElementById('hashStrip');
+        for (let i = 0; i < 64; i++) {
+            const block = document.createElement('div');
+            block.className = 'block';
+            const hue = Math.random() > 0.8 ? 260 : 170;
+            const lightness = 40 + Math.random() * 20;
+            block.style.background = `hsl(${hue}, 70%, ${lightness}%)`;
+            block.style.animationDelay = `${i * 0.05}s`;
+            strip.appendChild(block);
+        }
+
+        // Scroll reveals
+        const reveals = document.querySelectorAll('.reveal');
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        reveals.forEach(r => obs.observe(r));
+    </script>
+</body>
+</html>

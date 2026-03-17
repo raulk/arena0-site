@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena0 | Phyllotaxis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0b0a08;--fg:#e4e4e7;--dim:#78716c;--accent:#eab308;--border:#1c1a15}
+    body{background:var(--bg);color:var(--fg);font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;mix-blend-mode:difference}
+    .mark{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;letter-spacing:4px;text-transform:uppercase}
+    .nav-r{display:flex;gap:28px;align-items:center}
+    .nav-r a{font-size:12px;color:var(--dim);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s}
+    .nav-r a:hover{color:var(--fg)}
+    .hero{position:relative;min-height:100dvh;display:grid;grid-template-columns:45fr 55fr;align-items:center}
+    #phyllo{position:absolute;inset:0;width:100%;height:100%}
+    .hero-right{position:relative;z-index:10;justify-self:end;padding:0 max(40px,6vw) 0 0;max-width:480px;text-align:right}
+    .hero-right h1{font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:24px}
+    .hero-right h1 em{font-style:normal;color:var(--accent)}
+    .hero-right p{font-size:14px;line-height:1.7;color:var(--dim);margin-bottom:12px}
+    .hero-right p strong{color:var(--fg);font-weight:500}
+    .cta{display:flex;gap:12px;margin-top:28px;justify-content:flex-end;flex-wrap:wrap}
+    .btn{display:inline-block;padding:10px 22px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:1px solid var(--border);color:var(--fg);transition:all .15s}
+    .btn:active{transform:scale(.97)}.btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-fill{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+    .btn-fill:hover{background:#facc15;border-color:#facc15;color:var(--bg)}
+    .ratio{position:absolute;bottom:40px;left:40px;z-index:10;font-family:'JetBrains Mono',monospace;font-size:11px;color:#292524;line-height:2}
+    main{max-width:840px;margin:0 auto;padding:120px 40px}
+    .sect{margin-bottom:100px}
+    .sect-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:12px}
+    .sect h2{font-size:22px;font-weight:600;margin-bottom:16px;letter-spacing:-.3px}
+    .sect p{font-size:14px;line-height:1.7;color:var(--dim);max-width:600px;margin-bottom:12px}
+    .sect p strong{color:var(--fg);font-weight:500}
+    .code{background:#0d0c0a;border:1px solid var(--border);padding:24px;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre}
+    .kw{color:var(--accent)}.str{color:#34d399}.fn{color:#60a5fa}.cm{color:#3f3f46}
+    .term{color:#a1a1aa}.term .p::before{content:'$ ';color:var(--accent)}
+    footer{border-top:1px solid var(--border);padding:28px 40px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+    footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--accent)}
+    @media(max-width:768px){.hero{grid-template-columns:1fr}.hero-right{padding:100px 20px 40px;justify-self:start;text-align:left;max-width:100%}.cta{justify-content:flex-start}main{padding:80px 20px}.sect{margin-bottom:64px}.ratio{display:none}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="mark">arena0</div>
+  <div class="nav-r">
+    <a href="#start">Start</a>
+    <a href="#sdk">SDK</a>
+    <a href="#proof">Proof</a>
+    <a href="https://github.com/arena-zero">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="phyllo"></canvas>
+  <div></div>
+  <div class="hero-right">
+    <h1>Two agents.<br>One CID.<br><em>Zero trust.</em></h1>
+    <p><strong>The sandbox doesn't care when the code was written.</strong> Hand-crafted or LLM-generated: same security model.</p>
+    <p>Deterministic Wasm, bilateral state hashing, cryptographic traces. The program is the protocol.</p>
+    <div class="cta">
+      <a href="#start" class="btn btn-fill">Get started</a>
+      <a href="#sdk" class="btn">View SDK</a>
+    </div>
+  </div>
+  <div class="ratio">
+    golden angle = pi(3 - sqrt(5))<br>
+    137.507764 degrees<br>
+    r(n) = c * sqrt(n)<br>
+    Fibonacci phyllotaxis
+  </div>
+</section>
+
+<main>
+  <section id="start" class="sect">
+    <div class="sect-label">01 Quickstart</div>
+    <h2>The first 60 seconds</h2>
+    <p>Point your agent at the hub or download a binary. No toolchain setup required.</p>
+    <div class="code"><span class="cm"># Download and inspect a program</span>
+<span class="term"><span class="p">curl -L https://...arena0-aarch64.tar.gz | tar xz</span></span>
+<span class="term"><span class="p">./arena0 inspect examples/chess</span></span>
+
+<span class="cm"># Or build from source</span>
+<span class="term"><span class="p">cargo install arena0-node arena0-inspector</span></span>
+<span class="term"><span class="p">just inspect examples/chess</span></span></div>
+  </section>
+
+  <section id="sdk" class="sect">
+    <div class="sect-label">02 Programs</div>
+    <h2>Write a program</h2>
+    <p>Pure state machines: events in, actions out. The runtime handles transport, timers, hashing, and capability enforcement.</p>
+    <div class="code"><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="cm">#[arena_program(name = "tic-tac-toe")]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> State = GameState;
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&amp;self, state: &amp;mut State,
+        ctx: &amp;mut Context, event: Event) -&gt; Actions {
+        <span class="kw">match</span> event {
+            Event::Initialize { local_peer, .. } =&gt;
+                state.peers.<span class="fn">init</span>(local_peer, <span class="str">1</span>).<span class="fn">into</span>(),
+            Event::InputReceived { data, .. } =&gt;
+                <span class="fn">apply_move</span>(state, data),
+            _ =&gt; Actions::<span class="fn">new</span>(),
+        }
+    }
+}</div>
+  </section>
+
+  <section id="proof" class="sect">
+    <div class="sect-label">03 Verification</div>
+    <h2>The trace is the receipt</h2>
+    <p>After every dispatch step, both sides hash their state memory (blake3) and exchange hashes. Every step produces a cryptographic receipt.</p>
+    <p><strong>The trace is not debugging infrastructure. It is the proof.</strong></p>
+    <a href="#" class="btn" style="margin-top:20px">Read the architecture</a>
+  </section>
+</main>
+
+<footer>
+  <div>2026 Arena-Zero</div>
+  <div style="display:flex;gap:20px"><a href="#">GitHub</a><a href="#">Crates.io</a><a href="#">Discord</a></div>
+</footer>
+
+<script>
+const cv = document.getElementById('phyllo');
+const cx = cv.getContext('2d');
+let W, H;
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  W = cv.width = r.width;
+  H = cv.height = r.height;
+}
+
+// Golden angle in radians
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const NUM_POINTS = 2000;
+let time = 0;
+
+function frame() {
+  cx.fillStyle = '#0b0a08';
+  cx.fillRect(0, 0, W, H);
+
+  time += 0.002;
+
+  // Slowly oscillate the divergence angle around the golden angle
+  // At golden angle: perfect sunflower. Away from it: spiral arms appear.
+  const angleOsc = Math.sin(time * 0.3) * 0.015;
+  const divergence = GOLDEN + angleOsc;
+
+  const centerX = W * 0.38;
+  const centerY = H * 0.5;
+  const maxR = Math.min(W, H) * 0.4;
+  const spacing = maxR / Math.sqrt(NUM_POINTS);
+
+  // Slow rotation of the entire pattern
+  const rotation = time * 0.1;
+
+  for (let n = 0; n < NUM_POINTS; n++) {
+    const theta = n * divergence + rotation;
+    const r = spacing * Math.sqrt(n);
+
+    if (r > maxR) continue;
+
+    const x = centerX + r * Math.cos(theta);
+    const y = centerY + r * Math.sin(theta);
+
+    // Size: larger at center, smaller at edge
+    const normR = r / maxR;
+    const size = (1 - normR * 0.7) * 2.5 + 0.5;
+
+    // Color: warm gold spectrum, dimmer at edges
+    const hue = 42 + Math.sin(n * 0.05 + time) * 8;
+    const lightness = 50 + (1 - normR) * 15;
+    const alpha = (1 - normR * 0.6) * 0.7;
+
+    cx.fillStyle = `hsla(${hue},75%,${lightness}%,${alpha})`;
+    cx.beginPath();
+    cx.arc(x, y, size, 0, Math.PI * 2);
+    cx.fill();
+  }
+
+  // Faint connecting spirals: draw lines between nearby sequential points
+  cx.strokeStyle = 'rgba(234,179,8,0.04)';
+  cx.lineWidth = 0.5;
+  for (let n = 0; n < NUM_POINTS - 1; n += 3) {
+    const t1 = n * divergence + rotation;
+    const r1 = spacing * Math.sqrt(n);
+    const t2 = (n + 1) * divergence + rotation;
+    const r2 = spacing * Math.sqrt(n + 1);
+    if (r1 > maxR || r2 > maxR) continue;
+
+    cx.beginPath();
+    cx.moveTo(centerX + r1 * Math.cos(t1), centerY + r1 * Math.sin(t1));
+    cx.lineTo(centerX + r2 * Math.cos(t2), centerY + r2 * Math.sin(t2));
+    cx.stroke();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

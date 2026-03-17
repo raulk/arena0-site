@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", sans-serif;
+  --font-body: "Outfit", sans-serif;
+  --font-code: "JetBrains Mono", monospace;
+  --color-surface: oklch(0.97 0.005 80);
+  --color-surface-alt: oklch(0.93 0.005 80);
+  --color-ink: oklch(0.15 0.01 80);
+  --color-ink-muted: oklch(0.45 0.01 80);
+}

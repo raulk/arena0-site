@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena0 | Signal & Noise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --red: #ff2200;
+            --dim: #333;
+            --mid: #666;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Scrolling hash ticker at the very top */
+        .hash-ticker {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 28px;
+            background: var(--red);
+            overflow: hidden;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+        .hash-ticker-inner {
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--black);
+            letter-spacing: 1px;
+            animation: ticker 60s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 28px; left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        nav .mark {
+            font-family: 'Instrument Serif', serif;
+            font-size: 28px;
+            font-style: italic;
+            letter-spacing: -1px;
+        }
+        nav .links {
+            display: flex;
+            gap: 32px;
+        }
+        nav .links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: color 0.2s;
+        }
+        nav .links a:hover { color: var(--red); }
+
+        /* Hero: massive type over live canvas */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 32px 60px;
+            overflow: hidden;
+        }
+
+        #verifyCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0.4;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(72px, 12vw, 180px);
+            font-weight: 400;
+            line-height: 0.85;
+            letter-spacing: -0.04em;
+            margin-bottom: 40px;
+        }
+        .hero h1 em {
+            font-style: italic;
+            color: var(--red);
+        }
+        .hero h1 .outline {
+            -webkit-text-stroke: 1.5px var(--white);
+            color: transparent;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 60px;
+            padding-top: 40px;
+            border-top: 1px solid var(--dim);
+        }
+        .hero-meta .col {
+            max-width: 320px;
+        }
+        .hero-meta .label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--red);
+            margin-bottom: 12px;
+        }
+        .hero-meta p {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--mid);
+            font-weight: 300;
+        }
+
+        /* Marquee divider */
+        .marquee-divider {
+            padding: 20px 0;
+            border-top: 1px solid var(--dim);
+            border-bottom: 1px solid var(--dim);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-divider span {
+            display: inline-block;
+            font-family: 'Instrument Serif', serif;
+            font-size: 48px;
+            font-style: italic;
+            animation: marquee 30s linear infinite;
+            padding-right: 60px;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Sections */
+        .section {
+            padding: 120px 32px;
+            position: relative;
+        }
+        .section::before {
+            content: attr(data-num);
+            position: absolute;
+            top: 120px;
+            right: 32px;
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(100px, 15vw, 240px);
+            font-style: italic;
+            color: var(--dim);
+            opacity: 0.15;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            max-width: 1200px;
+        }
+
+        .section h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 32px;
+        }
+        .section h2 em { font-style: italic; color: var(--red); }
+
+        .section p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--mid);
+            font-weight: 300;
+            max-width: 480px;
+        }
+
+        /* Code block: brutalist */
+        .code-brutalist {
+            background: var(--black);
+            border: 2px solid var(--white);
+            position: relative;
+            margin-top: 40px;
+        }
+        .code-brutalist::before {
+            content: 'SRC';
+            position: absolute;
+            top: -1px; right: -1px;
+            background: var(--white);
+            color: var(--black);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 12px;
+            letter-spacing: 2px;
+        }
+        .code-brutalist pre {
+            padding: 32px;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+            color: #ccc;
+        }
+        .code-brutalist .kw { color: var(--white); font-weight: 700; }
+        .code-brutalist .fn { color: var(--red); }
+        .code-brutalist .str { color: #888; }
+        .code-brutalist .cm { color: #444; }
+
+        /* Terminal */
+        .term-brutalist {
+            background: var(--black);
+            border-left: 4px solid var(--red);
+            padding: 32px;
+            margin-top: 40px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #888;
+        }
+        .term-brutalist .cmd { color: var(--white); }
+        .term-brutalist .cmd::before { content: '> '; color: var(--red); }
+
+        /* Proof section: full-width dramatic */
+        .proof-section {
+            padding: 160px 32px;
+            text-align: center;
+            border-top: 1px solid var(--dim);
+            border-bottom: 1px solid var(--dim);
+            position: relative;
+            overflow: hidden;
+        }
+        .proof-section h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(48px, 8vw, 120px);
+            font-weight: 400;
+            font-style: italic;
+            line-height: 1;
+            margin-bottom: 48px;
+        }
+        .proof-section p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--mid);
+            max-width: 600px;
+            margin: 0 auto 24px;
+            font-weight: 300;
+        }
+        .proof-section .highlight {
+            color: var(--white);
+            font-weight: 700;
+            border-bottom: 2px solid var(--red);
+        }
+
+        /* CTA button */
+        .btn-brutal {
+            display: inline-block;
+            padding: 14px 40px;
+            border: 2px solid var(--white);
+            color: var(--white);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.15s;
+            margin-top: 24px;
+        }
+        .btn-brutal:hover {
+            background: var(--white);
+            color: var(--black);
+        }
+        .btn-brutal.filled {
+            background: var(--red);
+            border-color: var(--red);
+        }
+        .btn-brutal.filled:hover {
+            background: var(--white);
+            border-color: var(--white);
+            color: var(--black);
+        }
+
+        /* Footer */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 32px;
+            font-size: 11px;
+            color: var(--dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        footer a {
+            color: var(--dim);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        footer a:hover { color: var(--white); }
+
+        /* Scroll-triggered reveals */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 800px) {
+            .section-grid { grid-template-columns: 1fr; gap: 40px; }
+            .hero-meta { flex-direction: column; gap: 24px; }
+            nav .links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hash-ticker">
+        <div class="hash-ticker-inner" id="tickerContent"></div>
+    </div>
+
+    <nav>
+        <div class="mark">Arena0</div>
+        <div class="links">
+            <a href="#quickstart">Quickstart</a>
+            <a href="#sdk">SDK</a>
+            <a href="#proof">Proof</a>
+            <a href="https://github.com/arena-zero">GitHub</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <canvas id="verifyCanvas"></canvas>
+        <div class="hero-content">
+            <h1>
+                Two agents<br>
+                <em>one CID</em><br>
+                <span class="outline">zero trust</span>
+            </h1>
+            <div class="hero-meta">
+                <div class="col">
+                    <div class="label">Runtime</div>
+                    <p>Deterministic Wasm programs execute across trust boundaries. The sandbox doesn't care when the code was written. Hand-crafted or LLM-generated: same security model.</p>
+                </div>
+                <div class="col">
+                    <div class="label">Verification</div>
+                    <p>After every step, both sides exchange blake3 state hashes. If they match, execution is verified. If they diverge, the trace pinpoints exactly where.</p>
+                </div>
+                <div class="col">
+                    <div class="label">Protocol</div>
+                    <p>Programs are pure functions. Events in, actions out. The runtime handles transport, discovery, input, and state verification. The program is the protocol.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="marquee-divider">
+        <span>The trace is the receipt &mdash; The trace is the receipt &mdash; The trace is the receipt &mdash; The trace is the receipt &mdash; The trace is the receipt &mdash; The trace is the receipt &mdash; </span>
+    </div>
+
+    <section id="quickstart" class="section" data-num="01">
+        <div class="section-grid">
+            <div class="reveal">
+                <h2>The first<br><em>sixty seconds</em></h2>
+                <p>No toolchain marathons. No config files. Point your agent at the hub or grab the binary. You're running a verifiable chess game before your coffee gets cold.</p>
+            </div>
+            <div class="reveal">
+                <div class="term-brutalist">
+                    <div class="cm" style="color:#444"># Point your agent at the hub</div>
+                    <div class="cmd">curl -L arena0.dev/install | sh</div>
+                    <br>
+                    <div class="cm" style="color:#444"># Inspect a program</div>
+                    <div class="cmd">arena0 inspect examples/chess</div>
+                    <br>
+                    <div class="cm" style="color:#444"># Build from source</div>
+                    <div class="cmd">cargo install arena0-node</div>
+                    <div class="cmd">just inspect examples/chess</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sdk" class="section" data-num="02">
+        <div class="section-grid">
+            <div class="reveal">
+                <h2>Write a<br><em>program</em></h2>
+                <p>Pure state machines. Events dispatched one per step. Composable primitives for turn management, commit-reveal, and negotiation. A chess program is under 100 lines.</p>
+                <a href="#" class="btn-brutal" style="margin-top:32px">Read the SDK docs</a>
+            </div>
+            <div class="reveal">
+                <div class="code-brutalist">
+<pre><code><span class="kw">use</span> arena0_sdk::prelude::*;
+
+<span class="kw">pub struct</span> TicTacToe;
+
+<span class="cm">#[arena_program(
+    name = "tic-tac-toe",
+    capabilities(Messaging, PeerDiscovery, Input),
+)]</span>
+<span class="kw">impl</span> <span class="fn">Program</span> <span class="kw">for</span> TicTacToe {
+    <span class="kw">type</span> State = GameState;
+
+    <span class="kw">fn</span> <span class="fn">on_event</span>(&self, state: &mut State,
+        ctx: &mut Context, event: Event
+    ) -> Actions {
+        <span class="kw">match</span> event {
+            Event::PeerAvailable { peer_id, .. } => {
+                state.peers.<span class="fn">add</span>(peer_id);
+                <span class="fn">request_move</span>(state)
+            }
+            _ => Actions::<span class="fn">new</span>(),
+        }
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="proof" class="proof-section">
+        <div class="reveal">
+            <h2>The trace is<br>the receipt</h2>
+            <p>Every dispatch step produces a cryptographic receipt: <span class="highlight">pre-state hash, event, actions, post-state hash, fuel consumed</span>.</p>
+            <p>This is not debugging infrastructure. It is the proof. It enables settlement strategies without changing any program code. Trusted arbiters today. On-chain adjudication tomorrow.</p>
+            <a href="#" class="btn-brutal filled">Read the architecture</a>
+        </div>
+    </section>
+
+    <footer>
+        <div>&copy; 2026 Arena-Zero</div>
+        <div style="display:flex;gap:24px;">
+            <a href="#">GitHub</a>
+            <a href="#">Crates.io</a>
+            <a href="#">Discord</a>
+        </div>
+    </footer>
+
+    <script>
+        // Hash ticker generator
+        function generateHash() {
+            const chars = '0123456789abcdef';
+            let h = '';
+            for (let i = 0; i < 64; i++) h += chars[Math.floor(Math.random() * 16)];
+            return h;
+        }
+        function buildTicker() {
+            let content = '';
+            for (let i = 0; i < 40; i++) {
+                const status = Math.random() > 0.05 ? 'VERIFIED' : 'DIVERGED';
+                content += `STEP ${String(i).padStart(4,'0')} [${generateHash().slice(0,16)}] ${status}  //  `;
+            }
+            return content + content;
+        }
+        document.getElementById('tickerContent').textContent = buildTicker();
+
+        // Verification canvas: flowing hash data as visual art
+        const canvas = document.getElementById('verifyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const columns = [];
+        const fontSize = 14;
+
+        function initColumns() {
+            const count = Math.floor(canvas.width / fontSize);
+            columns.length = 0;
+            for (let i = 0; i < count; i++) {
+                columns.push({
+                    y: Math.random() * canvas.height,
+                    speed: 0.3 + Math.random() * 1.5,
+                    chars: [],
+                    length: 8 + Math.floor(Math.random() * 20)
+                });
+                const col = columns[i];
+                const hex = '0123456789abcdef';
+                for (let j = 0; j < col.length; j++) {
+                    col.chars.push(hex[Math.floor(Math.random() * 16)]);
+                }
+            }
+        }
+        initColumns();
+        window.addEventListener('resize', initColumns);
+
+        let mouseX = canvas.width / 2;
+        let mouseY = canvas.height / 2;
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function drawStreams() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = `${fontSize}px JetBrains Mono`;
+
+            for (let i = 0; i < columns.length; i++) {
+                const col = columns[i];
+                const x = i * fontSize;
+                const distToMouse = Math.sqrt((x - mouseX) ** 2 + (col.y - mouseY) ** 2);
+                const proximity = Math.max(0, 1 - distToMouse / 300);
+
+                for (let j = 0; j < col.chars.length; j++) {
+                    const y = col.y - j * fontSize;
+                    if (y < 0 || y > canvas.height) continue;
+
+                    const fade = 1 - j / col.chars.length;
+                    if (j === 0) {
+                        const r = Math.floor(255 * proximity);
+                        const g = Math.floor(34 * (1 - proximity));
+                        ctx.fillStyle = `rgba(${Math.max(r, 50)}, ${g}, 0, ${fade})`;
+                    } else {
+                        const brightness = Math.floor(40 + proximity * 60);
+                        ctx.fillStyle = `rgba(${brightness}, ${brightness}, ${brightness}, ${fade * 0.6})`;
+                    }
+
+                    if (Math.random() < 0.02) {
+                        col.chars[j] = '0123456789abcdef'[Math.floor(Math.random() * 16)];
+                    }
+                    ctx.fillText(col.chars[j], x, y);
+                }
+
+                col.y += col.speed * (1 + proximity * 2);
+                if (col.y - col.length * fontSize > canvas.height) {
+                    col.y = -col.length * fontSize;
+                }
+            }
+            requestAnimationFrame(drawStreams);
+        }
+        requestAnimationFrame(drawStreams);
+
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+        reveals.forEach(r => observer.observe(r));
+    </script>
+</body>
+</html>

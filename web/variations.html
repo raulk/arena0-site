@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena0 | Design variations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#08090a;--fg:#e4e4e7;--dim:#52525b;--border:#1c1c22}
+    body{background:var(--bg);color:var(--fg);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased}
+
+    header{padding:80px max(40px,8vw) 0}
+    header h1{font-size:clamp(28px,4vw,42px);font-weight:600;letter-spacing:-.5px;margin-bottom:12px}
+    header p{font-size:15px;color:var(--dim);line-height:1.6;max-width:520px}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));
+      gap:1px;
+      background:var(--border);
+      margin-top:64px;
+      border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+    }
+
+    .card{
+      background:var(--bg);
+      padding:48px max(32px,4vw);
+      display:flex;flex-direction:column;gap:20px;
+      transition:background .2s;
+      text-decoration:none;color:inherit;
+      position:relative;
+    }
+    .card:hover{background:#0e0f12}
+    .card:active .card-title{transform:translateX(4px)}
+
+    .card-num{
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;letter-spacing:2px;
+      text-transform:uppercase;
+    }
+    .card-title{
+      font-size:clamp(22px,3vw,32px);font-weight:600;
+      letter-spacing:-.3px;transition:transform .15s;
+    }
+    .card-desc{font-size:14px;color:var(--dim);line-height:1.6;max-width:400px}
+    .card-meta{
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;color:#3f3f46;line-height:1.8;
+      margin-top:auto;padding-top:12px;
+      border-top:1px solid var(--border);
+    }
+
+    .swatch{
+      width:10px;height:10px;border-radius:50%;
+      display:inline-block;vertical-align:middle;
+      margin-right:6px;
+    }
+
+    footer{
+      padding:32px max(40px,8vw);
+      font-family:'JetBrains Mono',monospace;
+      font-size:11px;color:var(--dim);
+      display:flex;justify-content:space-between;
+    }
+    footer a{color:var(--dim);text-decoration:none}
+    footer a:hover{color:var(--fg)}
+
+    @media(max-width:768px){
+      header{padding:48px 20px 0}
+      .card{padding:32px 20px}
+      footer{padding:24px 20px;flex-direction:column;gap:8px}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Arena0 design variations</h1>
+  <p>Eleven explorations of the hero section, each built around a different mathematical visualization. Same content, different geometry.</p>
+</header>
+
+<div class="grid">
+  <a href="v1-manifold.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#34d399"></span>01 Manifold</div>
+    <div class="card-title">Flow field</div>
+    <div class="card-desc">3,000 particles trace luminous paths through an evolving curl-noise vector field. Trails persist via slow alpha fade, creating rivers of light.</div>
+    <div class="card-meta">Space Grotesk + JetBrains Mono<br>Emerald accent #34d399<br>Left-aligned glass panel</div>
+  </a>
+
+  <a href="v2-attractor.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#f59e0b"></span>02 Attractor</div>
+    <div class="card-title">Strange attractor</div>
+    <div class="card-desc">Clifford attractor iterated 8,000 times per frame. Density accumulates over time while parameters drift slowly, causing the shape to breathe.</div>
+    <div class="card-meta">Outfit + JetBrains Mono<br>Amber accent #f59e0b<br>Bottom-aligned content, equations top-right</div>
+  </a>
+
+  <a href="v3-interference.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#22d3ee"></span>03 Interference</div>
+    <div class="card-title">Wave superposition</div>
+    <div class="card-desc">Five coherent point sources in a pentagon arrangement. Pixel-level rendering of constructive and destructive interference patterns.</div>
+    <div class="card-meta">Satoshi + JetBrains Mono<br>Cyan accent #22d3ee<br>Split-screen grid layout</div>
+  </a>
+
+  <a href="v4-polytope.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#fb7185"></span>04 Polytope</div>
+    <div class="card-title">4D hypercube</div>
+    <div class="card-desc">A tesseract rotating simultaneously in XW, YZ, XZ, and YW planes. Perspective projection from 4D to 2D with ghostly motion trails.</div>
+    <div class="card-meta">Space Grotesk + JetBrains Mono<br>Rose accent #fb7185<br>Right-aligned content, geometry left</div>
+  </a>
+
+  <a href="v5-harmonograph.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#f97316"></span>05 Harmonograph</div>
+    <div class="card-title">Coupled pendulums</div>
+    <div class="card-desc">Four damped harmonic oscillators with frequency ratios near simple fractions (3:2, 5:4). Each curve decays and is replaced by a new random configuration.</div>
+    <div class="card-meta">Outfit + JetBrains Mono<br>Orange accent #f97316<br>Bottom-left content, pendulum parameters top-right</div>
+  </a>
+
+  <a href="v6-moire.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#a1a1aa"></span>06 Moire</div>
+    <div class="card-title">Interference gratings</div>
+    <div class="card-desc">Three concentric circle gratings with orbiting centers. Their product encodes all pairwise beat frequencies, creating shifting hyperbolic fringes.</div>
+    <div class="card-meta">Space Grotesk + JetBrains Mono<br>Monochrome zinc accent<br>Bottom-left content, poster feel</div>
+  </a>
+
+  <a href="v7-reaction.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#14b8a6"></span>07 Emergence</div>
+    <div class="card-title">Reaction-diffusion</div>
+    <div class="card-desc">Gray-Scott model on a 320px grid, 8 iterations per frame. Two chemicals interact to form organic Turing patterns: spots, mazes, and coral.</div>
+    <div class="card-meta">Outfit + JetBrains Mono<br>Teal accent #14b8a6<br>Left-aligned glass panel</div>
+  </a>
+
+  <a href="v8-lorenz.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#38bdf8"></span>08 Lorenz</div>
+    <div class="card-title">Butterfly attractor</div>
+    <div class="card-desc">250 particles trace the Lorenz system from nearby initial conditions. Slowly rotating 3D viewpoint reveals the butterfly's two lobes and chaotic switching.</div>
+    <div class="card-meta">Space Grotesk + JetBrains Mono<br>Sky accent #38bdf8<br>Split-screen, equations bottom-right</div>
+  </a>
+
+  <a href="v9-phyllotaxis.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#eab308"></span>09 Phyllotaxis</div>
+    <div class="card-title">Fibonacci spirals</div>
+    <div class="card-desc">2,000 points placed at the golden angle. The divergence angle oscillates near the irrational value, making spiral arms appear and dissolve.</div>
+    <div class="card-meta">Outfit + JetBrains Mono<br>Gold accent #eab308<br>Right-aligned content, geometry left</div>
+  </a>
+
+  <a href="v10-julia.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#e11d48"></span>10 Julia</div>
+    <div class="card-title">Fractal morphing</div>
+    <div class="card-desc">Julia set with c tracing a circle at radius 0.7885 in the complex plane. The fractal boundary continuously morphs between connected and dust states.</div>
+    <div class="card-meta">Space Grotesk + JetBrains Mono<br>Crimson accent #e11d48<br>Right-aligned glass panel</div>
+  </a>
+
+  <a href="v11-ulam.html" class="card">
+    <div class="card-num"><span class="swatch" style="background:#a3e635"></span>11 Ulam</div>
+    <div class="card-title">Prime spiral (ASCII)</div>
+    <div class="card-desc">Each integer n plotted at polar coordinates (sqrt(n), n radians). Primes rendered as ASCII glyphs, composites as dim dots. Composites gradually fade, leaving only the prime spiral arms.</div>
+    <div class="card-meta">JetBrains Mono only<br>Lime accent #a3e635<br>Polar ASCII spiral, two-phase reveal</div>
+  </a>
+
+  <a href="index.html" class="card" style="border-left:2px solid var(--dim)">
+    <div class="card-num"><span class="swatch" style="background:#aaa"></span>00 Original</div>
+    <div class="card-title">Dot matrix</div>
+    <div class="card-desc">The original: animated dot-matrix clusters with radial interference patterns. Seven drifting cluster types modulated by trig functions.</div>
+    <div class="card-meta">IBM Plex Mono<br>Monochrome<br>Centered overlay panel</div>
+  </a>
+</div>
+
+<footer>
+  <div>2026 Arena-Zero</div>
+  <div style="display:flex;gap:20px">
+    <a href="https://github.com/arena-zero">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>
